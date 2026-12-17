@@ -317,6 +317,35 @@ function jm_migrate_phone_v10(): void {
     } catch (Throwable $e) {}
     set_setting('phone_v10', '1');
 }
+/** v11: the three main safaris are Jawai Morning, Evening and Full Day Safari, shown first everywhere. */
+function jm_migrate_main_safaris_v11(): void {
+    if (get_setting_raw('safaris_v11') === '1') return;
+    try {
+        $img = fn($n) => 'assets/images/' . $n . '.jpg';
+        $c = row("SELECT * FROM jm_safaris WHERE slug = 'classic-leopard-tracking-safari'");
+        if ($c && $c['title'] === 'Classic Leopard Tracking Safari') {
+            q("UPDATE jm_safaris SET slug='jawai-morning-safari', title='Jawai Morning Safari', timing='Morning 6:00–9:00 AM', description=?, highlights=?, sort_order=1 WHERE id=?",
+              ["Set out at first light, when the hills' resident leopards come out onto the warm rocks. Follow alarm calls, pugmarks and the glow of sun-struck granite with a local tracker. Jawai's leopards live on open granite domes, not in dense forest, so the land itself shows you where to look.", "Private open 4x4 jeep with driver and local tracker\nFirst-light drive on the granite hills\nTracking by langur and peafowl alarm calls\nEngine off during sightings, binoculars on board, hot tea in the field", $c['id']]);
+        } elseif ($c) { q("UPDATE jm_safaris SET sort_order = 1 WHERE id = ?", [$c['id']]); $c = null; }
+        if (!row("SELECT id FROM jm_safaris WHERE slug = 'jawai-evening-safari'")) {
+            $src = row("SELECT * FROM jm_safaris WHERE slug = 'jawai-morning-safari'");
+            q("INSERT INTO jm_safaris (slug,title,duration,timing,price_pp,private_price,vehicle,difficulty,image,description,highlights,badge,status,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+              ['jawai-evening-safari', 'Jawai Evening Safari', 'About 3 hours', 'Evening 4:00–7:00 PM', (int)($src['price_pp'] ?? 3500), (int)($src['private_price'] ?? 12000), $src['vehicle'] ?? 'Private open 4x4 jeep, up to 6 guests', 'Easy', $img('jawai-leopard-sunset'),
+               "Leopards stir again as the heat fades. This drive follows the golden light across the boulders and the Jawai hills, with a chance of a cat on the move, and ends with sunset over the granite and a flask of tea.",
+               "Private open 4x4 jeep with driver and local tracker\nGolden-hour drive, ending at sunset\nBest for families and slow starters\nEngine off during sightings, binoculars on board", 'Sunset drive', 'active', 2]);
+        }
+        $p = row("SELECT * FROM jm_safaris WHERE slug = 'private-4x4-expedition'");
+        if ($p && $p['title'] === 'Private 4x4 Expedition') {
+            q("UPDATE jm_safaris SET slug='jawai-full-day-safari', title='Jawai Full Day Safari', duration='Full day', timing='Full day, flexible start', description=?, highlights=?, sort_order=3 WHERE id=?",
+              ["Your own jeep and tracker for the whole day, shaped around you: a dawn drive, a breakfast picnic on the rocks, time at the Jawai Dam and a second drive in the golden light. Good for families, couples marking an occasion and serious wildlife watchers.", "Whole jeep for your group only\nDawn and dusk drives with a break between\nBreakfast picnic or sundowner on request\nCombine the leopard hills and the dam in one day", $p['id']]);
+        } elseif ($p) { q("UPDATE jm_safaris SET sort_order = 3 WHERE id = ?", [$p['id']]); }
+        q("UPDATE jm_safaris SET sort_order = 4 WHERE slug = 'jawai-dam-wetland-birding-drive'");
+        q("UPDATE jm_safaris SET sort_order = 5 WHERE slug = 'wildlife-photography-safari'");
+        q("UPDATE jm_safaris SET sort_order = 6 WHERE slug = 'rabari-village-culture-visit'");
+        q("UPDATE jm_blog SET body = REPLACE(body, ?, ?) WHERE slug = 'jawai-safari-cost-booking-what-is-included'", ['We run a classic leopard tracking safari, a Jawai Dam birding drive, a private 4x4 expedition, a small-group photography safari and a Rabari village visit.', 'We run the Jawai Morning Safari, the Jawai Evening Safari, the Jawai Full Day Safari, a Jawai Dam birding drive, a photography safari and a Rabari village visit.']);
+    } catch (Throwable $e) {}
+    set_setting('safaris_v11', '1');
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -333,6 +362,7 @@ function jm_migrate_private_only_v9(): void {
 jm_migrate_remove_family_v8();
 jm_migrate_private_only_v9();
 jm_migrate_phone_v10();
+jm_migrate_main_safaris_v11();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();
