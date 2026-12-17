@@ -62,28 +62,6 @@ function lines(?string $t): array {
 }
 
 // ---------- Formatting
-/** Whole-rupee value from an admin price box ("5,000", "₹5000"), or 0 when empty / not a number. */
-function price_val($v): int { $d = preg_replace('/\D/', '', (string)$v); return $d === '' ? 0 : (int)$d; }
-/** HTML for a safari's price block, built only from what is filled in Admin. Returns '' when there is nothing to show. */
-function safari_price_html(array $s): string {
-    $old = price_val($s['price_old'] ?? ''); $now = price_val($s['price_now'] ?? '');
-    $tag = trim((string)($s['offer_tag'] ?? '')); $note = trim((string)($s['price_note'] ?? ''));
-    $pre = trim((string)($s['price_prefix'] ?? '')); $suf = trim((string)($s['price_suffix'] ?? ''));
-    if (!$old && !$now && $tag === '' && $note === '') return '';
-    $h = '<div class="sprice">';
-    if ($tag !== '' ) $h .= '<span class="sprice__tag">' . e($tag) . '</span>';
-    if ($old || $now) {
-        $h .= '<div class="sprice__row">';
-        if ($old && $now && $now < $old) $h .= '<s class="sprice__old"><span class="vh">Regular price </span>' . e(money($old)) . '</s>';
-        $main = $now ?: $old;
-        if ($old && $now && $now >= $old) $main = $now;
-        $h .= '<span class="sprice__now">' . ($pre !== '' ? '<small>' . e($pre) . '</small> ' : '') . '<b>' . e(money($main)) . '</b>' . ($suf !== '' ? ' <small>' . e($suf) . '</small>' : '') . '</span></div>';
-    }
-    if ($note !== '') $h .= '<span class="sprice__note">' . e($note) . '</span>';
-    return $h . '</div>';
-}
-/** Lowest price to show (offer price if set), for search-engine markup and the booking list. */
-function safari_price_now(array $s): int { $now = price_val($s['price_now'] ?? ''); return $now ?: price_val($s['price_old'] ?? ''); }
 function money($n): string {
     $n = (int)round((float)$n);
     $s = (string)abs($n);

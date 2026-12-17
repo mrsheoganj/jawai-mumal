@@ -3,7 +3,7 @@
 $bookTab = $_GET['type'] ?? ($bookTab ?? 'stay');
 if (!in_array($bookTab, ['stay', 'dine', 'safari', 'event', 'enquiry'], true)) $bookTab = 'stay';
 $bRooms = rows("SELECT id,name,price FROM jm_rooms WHERE status='active' ORDER BY sort_order,id");
-$bSafaris = rows("SELECT id,title,price_old,price_now,price_prefix,price_suffix FROM jm_safaris WHERE status='active' ORDER BY sort_order,id");
+$bSafaris = rows("SELECT id,title FROM jm_safaris WHERE status='active' ORDER BY sort_order,id");
 $slots = array_values(array_filter(array_map('trim', explode(',', setting('dine_slots')))));
 $maxG = max(1, (int)setting('max_guests', '12'));
 $sel = fn($a, $b) => (string)$a === (string)$b ? ' selected' : '';
@@ -62,7 +62,7 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
     <?= $formHead('safari') ?>
     <div class="fgrid">
       <div class="f f--6"><label for="f-s">Safari</label>
-        <select id="f-s" name="item_id" required><?php foreach ($bSafaris as $s): ?><option value="<?= $s['id'] ?>"<?= $sel($preSaf, $s['id']) ?>><?= e($s['title']) ?><?php if (safari_price_now($s)): ?>, <?= e(trim(($s['price_prefix'] ? $s['price_prefix'] . ' ' : '') . money(safari_price_now($s)) . ($s['price_suffix'] ? ' ' . $s['price_suffix'] : ''))) ?><?php endif; ?></option><?php endforeach; ?></select></div>
+        <select id="f-s" name="item_id" required><?php foreach ($bSafaris as $s): ?><option value="<?= $s['id'] ?>"<?= $sel($preSaf, $s['id']) ?>><?= e($s['title']) ?></option><?php endforeach; ?></select></div>
       <div class="f"><label for="f-d">Date</label><input type="date" id="f-d" name="date_from" required></div>
       <div class="f"><label for="f-g">Guests</label><select id="f-g" name="guests"><?= $guestOpts(2) ?></select></div>
       <input type="hidden" name="mode" value="private">

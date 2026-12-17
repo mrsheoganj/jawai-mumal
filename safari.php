@@ -5,8 +5,7 @@ $active = 'safari'; $bookTab = 'safari';
 $safaris = rows("SELECT * FROM jm_safaris WHERE status='active' ORDER BY sort_order, id");
 seo_ld(seo_breadcrumb_ld([['Safari', 'safari']]));
 foreach ($safaris as $sf) seo_ld(['@context' => 'https://schema.org', '@type' => 'TouristTrip', 'name' => $sf['title'], 'description' => seo_clip((string)$sf['description'], 300),
-  'image' => seo_img_abs($sf['image']), 'touristType' => 'Wildlife', 'provider' => ['@id' => seo_abs('#hotel')]]
-  + (safari_price_now($sf) ? ['offers' => ['@type' => 'Offer', 'priceCurrency' => 'INR', 'price' => (string)safari_price_now($sf), 'availability' => 'https://schema.org/InStock', 'url' => seo_abs('safari')]] : []));
+  'image' => seo_img_abs($sf['image']), 'touristType' => 'Wildlife', 'provider' => ['@id' => seo_abs('#hotel')]]);
 include __DIR__ . '/includes/header.php';
 page_head(t('safari.head.eyebrow', 'Safari'), t('safari.head.title', 'Jawai Leopard Safari'), t('safari.head.sub', 'Granite hills, open jeeps and local trackers who know every rock.'), im('safari.head.img', 'assets/images/jawai-leopard-rock.jpg'));
 ?>
@@ -35,7 +34,7 @@ page_head(t('safari.head.eyebrow', 'Safari'), t('safari.head.title', 'Jawai Leop
           <p><?= e($s['description']) ?></p>
           <ul class="checks"><?php foreach (lines($s['highlights']) as $h): ?><li><?= icon('check', 16) ?><?= e($h) ?></li><?php endforeach; ?></ul>
           <div class="row__foot">
-            <?= safari_price_html($s) ?: '<span></span>' ?>
+            <div class="muted" style="font-size:.95rem"><?= et('safari.enquire', 'Price shared on enquiry') ?></div>
             <a class="btn btn--gold" href="#book" data-open-tab="safari" data-safari="<?= (int)$s['id'] ?>"><?= et('safari.request', 'Request this safari') ?> <?= icon('arrow-right', 16) ?></a>
           </div>
         </div>

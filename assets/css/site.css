@@ -724,14 +724,3 @@ body{background:#fff}
 .credit__body h3{margin:0 0 .35rem;font-size:1.05rem}
 .credit__body p{margin:.15rem 0}
 .credit__body a{text-decoration:underline;text-underline-offset:2px}
-
-/* safari prices: struck normal price, offer price, offer tag (all optional, set in Admin > Safari packages) */
-.sprice{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem}
-.sprice__tag{display:inline-block;background:#fdeee3;color:#9a3c10;border:1px solid #f1c9ab;border-radius:999px;padding:.18rem .7rem;font:600 .74rem var(--sans);letter-spacing:.04em}
-.sprice__row{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .7rem}
-.sprice__old{color:var(--muted);font-size:1.05rem;text-decoration-thickness:1.5px}
-.sprice__now{font-size:1rem;color:var(--ink-2)}
-.sprice__now b{font:600 1.6rem var(--serif);color:var(--ink);letter-spacing:-.01em}
-.sprice__now small{font-size:.9rem;color:var(--muted)}
-.sprice__note{font-size:.85rem;color:var(--muted)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
