@@ -51,7 +51,7 @@ function jm_install_schema(PDO $pdo, string $type): void {
         "CREATE TABLE IF NOT EXISTS jm_admins (id $pk, username VARCHAR(100) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL, full_name VARCHAR(150), created_at $ts)$tail",
         "CREATE TABLE IF NOT EXISTS jm_rooms (id $pk, slug VARCHAR(120) UNIQUE, name VARCHAR(200) NOT NULL, category VARCHAR(100), tagline VARCHAR(255), price INT NOT NULL DEFAULT 0, size VARCHAR(60), capacity VARCHAR(100), beds VARCHAR(100), view_type VARCHAR(150), image VARCHAR(500), gallery TEXT, description TEXT, amenities TEXT, inventory INT DEFAULT 1, featured INT DEFAULT 0, status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0, created_at $ts)$tail",
         "CREATE TABLE IF NOT EXISTS jm_menu (id $pk, name VARCHAR(200) NOT NULL, category VARCHAR(100), price INT NOT NULL DEFAULT 0, veg INT DEFAULT 1, spice VARCHAR(30), description TEXT, image VARCHAR(500), tag VARCHAR(60), available INT DEFAULT 1, sort_order INT DEFAULT 0)$tail",
-        "CREATE TABLE IF NOT EXISTS jm_safaris (id $pk, slug VARCHAR(120) UNIQUE, title VARCHAR(200) NOT NULL, duration VARCHAR(100), timing VARCHAR(200), price_pp INT NOT NULL DEFAULT 0, private_price INT NOT NULL DEFAULT 0, vehicle VARCHAR(150), difficulty VARCHAR(60), image VARCHAR(500), description TEXT, highlights TEXT, badge VARCHAR(60), status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0)$tail",
+        "CREATE TABLE IF NOT EXISTS jm_safaris (id $pk, slug VARCHAR(120) UNIQUE, title VARCHAR(200) NOT NULL, duration VARCHAR(100), timing VARCHAR(200), price_pp INT NOT NULL DEFAULT 0, private_price INT NOT NULL DEFAULT 0, vehicle VARCHAR(150), difficulty VARCHAR(60), image VARCHAR(500), description TEXT, highlights TEXT, badge VARCHAR(60), status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0, price_old VARCHAR(20), price_now VARCHAR(20), price_prefix VARCHAR(30), price_suffix VARCHAR(30), offer_tag VARCHAR(80), price_note VARCHAR(120))$tail",
         "CREATE TABLE IF NOT EXISTS jm_attractions (id $pk, name VARCHAR(200) NOT NULL, category VARCHAR(60), distance VARCHAR(80), description TEXT, image VARCHAR(500), status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0)$tail",
         "CREATE TABLE IF NOT EXISTS jm_gallery (id $pk, title VARCHAR(200), category VARCHAR(60), image VARCHAR(500) NOT NULL, sort_order INT DEFAULT 0)$tail",
         "CREATE TABLE IF NOT EXISTS jm_testimonials (id $pk, name VARCHAR(150) NOT NULL, origin VARCHAR(150), rating INT DEFAULT 5, quote TEXT NOT NULL, status VARCHAR(20) DEFAULT 'hidden', sort_order INT DEFAULT 0)$tail",
@@ -346,6 +346,18 @@ function jm_migrate_main_safaris_v11(): void {
     } catch (Throwable $e) {}
     set_setting('safaris_v11', '1');
 }
+/** v12: editable safari prices: normal price (struck through when an offer price is set), offer price, wording before/after, offer tag and note. Empty = hidden on the public site. */
+function jm_migrate_safari_prices_v12(): void {
+    foreach (['price_old VARCHAR(20)', 'price_now VARCHAR(20)', 'price_prefix VARCHAR(30)', 'price_suffix VARCHAR(30)', 'offer_tag VARCHAR(80)', 'price_note VARCHAR(120)'] as $def) {
+        $col = strtok($def, ' ');
+        try { q("SELECT $col FROM jm_safaris LIMIT 1"); } catch (Throwable $e) { try { q("ALTER TABLE jm_safaris ADD COLUMN $def"); } catch (Throwable $e2) {} }
+    }
+    if (get_setting_raw('safari_price_v12') === '1') return;
+    try {
+        q("UPDATE jm_safaris SET price_old = '7000', price_now = '5000', price_prefix = 'from', price_suffix = 'onwards', offer_tag = 'Christmas & New Year offer' WHERE slug IN ('jawai-morning-safari', 'jawai-evening-safari') AND (price_old IS NULL OR price_old = '') AND (price_now IS NULL OR price_now = '')");
+    } catch (Throwable $e) {}
+    set_setting('safari_price_v12', '1');
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -363,6 +375,7 @@ jm_migrate_remove_family_v8();
 jm_migrate_private_only_v9();
 jm_migrate_phone_v10();
 jm_migrate_main_safaris_v11();
+jm_migrate_safari_prices_v12();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();
