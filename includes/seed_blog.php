@@ -278,7 +278,7 @@ HTML];
 </ul>
 <p>Park-style entry or forest charges, if any, and optional extras like a sundowner or breakfast picnic are confirmed when you book.</p>
 <h2>Packages</h2>
-<p>We run the Jawai Morning Safari, the Jawai Evening Safari, the Jawai Full Day Safari, a Jawai Dam birding drive, a photography safari and a Rabari village visit. See the timings and what each drive covers on our <a href="{{safari}}">safari page</a>, then ask for the current rate.</p>
+<p>We run a classic leopard tracking safari, a Jawai Dam birding drive, a private 4x4 expedition, a small-group photography safari and a Rabari village visit. See the timings and what each drive covers on our <a href="{{safari}}">safari page</a>, then ask for the current rate.</p>
 <h2>How to book</h2>
 <ol>
 <li>Pick your dates and number of guests.</li>
