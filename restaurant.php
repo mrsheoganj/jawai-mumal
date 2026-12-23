@@ -1,31 +1,31 @@
 <?php
 require_once __DIR__ . '/includes/db.php';
-$pageTitle = 'Restaurant & Café, Vegetarian Rajasthani Food'; $pageDesc = 'Pure vegetarian Rajasthani village food at Jawai Mumal, Bera: dal baati churma, ker sangri, bajra roti, tandoor dishes, desserts and café. Party bookings available.';
+$pageTitle = 'Restaurant & Café, Pure Vegetarian Food in Bera'; $pageDesc = 'Pure vegetarian restaurant and café at Jawai Mumal, Bera: tea and coffee, breakfast, sandwiches, Chinese, rice, rotis, paneer and vegetable curries. Party bookings available.';
 $active = 'dining'; $bookTab = 'dine';
 $items = rows("SELECT * FROM jm_menu WHERE available=1 ORDER BY sort_order, id");
 $cats = array_values(array_unique(array_column($items, 'category')));
 seo_ld(seo_breadcrumb_ld([['Restaurant', 'restaurant']]));
 seo_ld(seo_restaurant_ld());
 include __DIR__ . '/includes/header.php';
-page_head(t('restaurant.head.eyebrow', 'Dining'), t('restaurant.head.title', 'Restaurant & Café'), t('restaurant.head.sub', '100% vegetarian. Village Rajasthani flavours, tandoor classics and an all-day café.'), im('restaurant.head.img', 'assets/images/food-bajra-dal.jpg'));
+page_head(t('restaurant.head.eyebrow', 'Dining'), t('restaurant.head.title', 'Restaurant & Café'), t('restaurant.head.sub', '100% vegetarian. Fresh breakfast, curries, Chinese and an all-day tea and coffee café.'), im('restaurant.head.img', 'assets/images/food-bajra-dal.jpg'));
 ?>
 <section class="sec">
   <div class="wrap">
     <div class="split" style="margin-bottom:4.5rem">
-      <div class="rv"><span class="eyebrow eyebrow--dark"><?= et('restaurant.intro.eyebrow', 'Our kitchen') ?></span><h2><?= et('restaurant.intro.title', 'The food of the Jawai villages') ?></h2>
-        <p><?= et('restaurant.intro.p1', 'In the villages around Jawai a meal is simple and generous: bajra roti pressed on the griddle and served with ghee and red garlic chutney, ker sangri cooked with desert beans and berries, dal and baati, kadhi, and a glass of cold chaas. We cook these dishes the way they are made at home in Rajasthan.') ?></p>
-        <p><?= et('restaurant.intro.p2', 'Round it out with tandoor favourites, North Indian gravies, fresh breads and a proper kulhad chai. The whole kitchen is vegetarian, and Jain preparations are available on request.') ?></p>
-        <ul class="checks" style="color:var(--ink-2)"><li><?= icon('check', 16) ?><?= et('restaurant.intro.c1', '100% pure vegetarian') ?></li><li><?= icon('check', 16) ?><?= et('restaurant.intro.c2', 'Jain options on request') ?></li><li><?= icon('check', 16) ?><?= et('restaurant.intro.c3', 'Café, chai & cold drinks') ?></li><li><?= icon('check', 16) ?><?= et('restaurant.intro.c4', 'Group, party & catering menus') ?></li></ul>
+      <div class="rv"><span class="eyebrow eyebrow--dark"><?= et('restaurant.intro.eyebrow', 'Our kitchen') ?></span><h2><?= et('restaurant.intro.title', 'Fresh vegetarian food in Bera') ?></h2>
+        <p><?= et('restaurant.intro.p1', 'After a dawn safari or a long drive, our kitchen keeps it simple and generous: hot tea and coffee, a proper breakfast, sandwiches and snacks, Chinese favourites, rice, fresh rotis and a wide range of vegetable and paneer curries, all cooked fresh to order.') ?></p>
+        <p><?= et('restaurant.intro.p2', 'The whole kitchen is 100% vegetarian, and Jain preparations are available on request. Ask the team about our Special Haldi Food, and talk to us on WhatsApp for group meals and party menus.') ?></p>
+        <ul class="checks" style="color:var(--ink-2)"><li><?= icon('check', 16) ?><?= et('restaurant.intro.c1', '100% pure vegetarian') ?></li><li><?= icon('check', 16) ?><?= et('restaurant.intro.c2', 'Jain options on request') ?></li><li><?= icon('check', 16) ?><?= et('restaurant.intro.c3', 'Tea, coffee & breakfast') ?></li><li><?= icon('check', 16) ?><?= et('restaurant.intro.c4', 'Group, party & catering menus') ?></li></ul>
         <div class="hero__cta"><a class="btn btn--gold" href="#book"><?= et('restaurant.intro.b1', 'Reserve a table') ?></a><a class="btn btn--line" href="<?= url('book.php?type=event') ?>"><?= et('restaurant.intro.b2', 'Plan a party') ?></a></div></div>
-      <div class="duo rv d1"><figure class="frame"><img src="<?= imgu('restaurant.intro.img1', 'assets/images/food-dal-baati-churma.jpg') ?>" alt="Dal baati churma, a Rajasthani classic" loading="lazy"></figure><figure class="frame"><img src="<?= imgu('restaurant.intro.img2', 'assets/images/food-kachori.jpg') ?>" alt="" loading="lazy"></figure></div>
+      <div class="duo rv d1"><figure class="frame"><img src="<?= imgu('restaurant.intro.img1', 'assets/images/food-dal-baati-churma.jpg') ?>" alt="Vegetarian food at Jawai Mumal restaurant, Bera" loading="lazy"></figure><figure class="frame"><img src="<?= imgu('restaurant.intro.img2', 'assets/images/food-kachori.jpg') ?>" alt="" loading="lazy"></figure></div>
     </div>
 
-    <div class="sechead"><span class="eyebrow eyebrow--dark"><?= et('restaurant.village.eyebrow', 'From the village kitchen') ?></span><h2><?= et('restaurant.village.title', 'Four things to try') ?></h2></div>
+    <div class="sechead"><span class="eyebrow eyebrow--dark"><?= et('restaurant.village.eyebrow', 'From our kitchen') ?></span><h2><?= et('restaurant.village.title', 'Four things to try') ?></h2></div>
     <div class="fac" style="margin-bottom:4.5rem">
-      <div class="fac__item rv"><span class="fac__ic"><?= icon('flame', 24) ?></span><div><h3><?= et('restaurant.v1.title', 'Bajra roti with ghee') ?></h3><p><?= et('restaurant.v1.text', 'Pearl-millet flatbread, the everyday bread of Rajasthan, with white butter, ghee and garlic chutney.') ?></p></div></div>
-      <div class="fac__item rv d1"><span class="fac__ic"><?= icon('leaf', 24) ?></span><div><h3><?= et('restaurant.v2.title', 'Ker sangri') ?></h3><p><?= et('restaurant.v2.text', 'A desert classic of wild beans and berries, tangy and spiced, best with bajra roti.') ?></p></div></div>
-      <div class="fac__item rv d2"><span class="fac__ic"><?= icon('utensils', 24) ?></span><div><h3><?= et('restaurant.v3.title', 'Dal baati churma') ?></h3><p><?= et('restaurant.v3.text', 'Baked wheat baatis dunked in ghee with five-lentil dal and sweet churma, the dish Rajasthan is known for.') ?></p></div></div>
-      <div class="fac__item rv"><span class="fac__ic"><?= icon('coffee', 24) ?></span><div><h3><?= et('restaurant.v4.title', 'Kulhad chai & masala chaas') ?></h3><p><?= et('restaurant.v4.text', 'Ginger-cardamom chai in a clay cup, and spiced buttermilk for hot afternoons.') ?></p></div></div>
+      <div class="fac__item rv"><span class="fac__ic"><?= icon('flame', 24) ?></span><div><h3><?= et('restaurant.v1.title', 'Masala tea & kulhad tea') ?></h3><p><?= et('restaurant.v1.text', 'Our house special masala tea, and chai in a clay kulhad, the best way to warm up after a dawn drive.') ?></p></div></div>
+      <div class="fac__item rv d1"><span class="fac__ic"><?= icon('leaf', 24) ?></span><div><h3><?= et('restaurant.v2.title', 'Special Haldi Food') ?></h3><p><?= et('restaurant.v2.text', 'A house special from our kitchen. Ask the team what is served today.') ?></p></div></div>
+      <div class="fac__item rv d2"><span class="fac__ic"><?= icon('utensils', 24) ?></span><div><h3><?= et('restaurant.v3.title', 'Paneer favourites') ?></h3><p><?= et('restaurant.v3.text', 'Shahi paneer, paneer butter masala, kadai paneer, paneer handi and more, with fresh roti or rice.') ?></p></div></div>
+      <div class="fac__item rv"><span class="fac__ic"><?= icon('coffee', 24) ?></span><div><h3><?= et('restaurant.v4.title', 'Breakfast') ?></h3><p><?= et('restaurant.v4.text', 'Poha, upma, idli and stuffed parathas to start the day after a safari.') ?></p></div></div>
     </div>
 
     <div class="sechead"><span class="eyebrow eyebrow--dark"><?= et('restaurant.menu.eyebrow', 'Menu') ?></span><h2><?= et('restaurant.menu.title', 'What we cook') ?></h2><p><span class="vd" style="vertical-align:-2px"></span> <?= et('restaurant.menu.legend', 'Pure vegetarian kitchen · Prices in rupees, taxes extra') ?></p></div>

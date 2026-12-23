@@ -336,7 +336,7 @@ HTML];
 <li><strong>Chai and buttermilk:</strong> kulhad chai after a dawn safari, chhaas in the heat.</li>
 </ul>
 <h2>Eating in Bera</h2>
-<p>Our restaurant is pure vegetarian and cooks Rajasthani village food alongside tandoor and everyday favourites. Children and guests with mild-spice preferences are easy to cater for; just tell us when you order. See the <a href="{{restaurant}}">restaurant page</a> for the current menu.</p>
+<p>Our restaurant is pure vegetarian, with breakfast, Chinese, rice, rotis and a wide range of vegetable and paneer curries. Children and guests with mild-spice preferences are easy to cater for; just tell us when you order. See the <a href="{{restaurant}}">restaurant page</a> for the current menu.</p>
 <p>Want a picnic breakfast or a village-style meal during your safari? Mention it when you <a href="{{book?type=safari}}">request a booking</a> and we will arrange it.</p>
 HTML];
 

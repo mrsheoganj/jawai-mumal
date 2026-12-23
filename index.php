@@ -75,7 +75,7 @@ $n = count($slides);
         <span class="eyebrow eyebrow--dark"><?= et('home.about.eyebrow', 'Welcome') ?></span>
         <h2><?= et('home.about.title', 'A hotel and kitchen in the heart of Jawai') ?></h2>
         <p><?= et('home.about.p1', 'Jawai Mumal is a family-run hotel and restaurant in Bera village on the Bera–Bali road, in Pali district of Rajasthan. Granite hills, village lanes, Rabari herders and wild leopards all share this landscape, and we are right in the middle of it.') ?></p>
-        <p><?= et('home.about.p2', 'Stay in a comfortable room, eat a pure-vegetarian Rajasthani meal cooked the village way, and head out for a sunrise or sunset leopard safari with local trackers. Good food, comfortable stay, happy moments, a place where every guest feels special.') ?></p>
+        <p><?= et('home.about.p2', 'Stay in a comfortable room, eat a fresh pure-vegetarian meal from our own kitchen, and head out for a sunrise or sunset leopard safari with local trackers. Good food, comfortable stay, happy moments, a place where every guest feels special.') ?></p>
         <p style="color:var(--gold-d);font-weight:500"><?= et('home.about.founders', 'Founded by Devendra Singh & Nilesh Singh Chouhan') ?></p>
         <div class="hero__cta"><a class="link" href="<?= url('contact.php') ?>"><?= et('home.about.link', 'Meet the team & find us') ?> <?= icon('arrow-right', 18) ?></a></div>
       </div>
@@ -93,7 +93,7 @@ $n = count($slides);
     <div class="sechead rv"><span class="eyebrow eyebrow--dark"><?= et('home.pillars.eyebrow', 'One address, three experiences') ?></span><h2><?= et('home.pillars.title', 'Stay. Dine. Explore.') ?></h2><p><?= et('home.pillars.sub', 'Everything for a Jawai trip, looked after by one local team.') ?></p></div>
     <div class="cards3 snap-m">
       <a class="pillar rv" href="<?= url('rooms.php') ?>"><img src="<?= imgu('home.pillar1.img', 'assets/images/hotel-day.jpg') ?>" alt="Jawai Mumal hotel in Bera by day" loading="lazy"><div class="pillar__in"><div class="pillar__ic"><?= icon('bed', 24) ?></div><h3><?= et('home.pillar1.title', 'Hotel') ?></h3><p><?= et('home.pillar1.text', 'Comfortable air-conditioned rooms in Bera village.') ?><?= $lowest ? ' ' . et('home.pillar1.from', 'From') . ' ' . money($lowest) . ' ' . et('home.pillar1.night', 'a night.') : '' ?></p><span class="link"><?= et('home.pillar1.link', 'View rooms') ?> <?= icon('arrow-right', 16) ?></span></div></a>
-      <a class="pillar rv d1" href="<?= url('restaurant.php') ?>"><img src="<?= imgu('home.pillar2.img', 'assets/images/food-thali-rajasthan.jpg') ?>" alt="Pure vegetarian Rajasthani thali at Jawai Mumal" loading="lazy"><div class="pillar__in"><div class="pillar__ic"><?= icon('utensils', 24) ?></div><h3><?= et('home.pillar2.title', 'Restaurant') ?></h3><p><?= et('home.pillar2.text', '100% vegetarian Rajasthani village food, tandoor and a relaxed café.') ?></p><span class="link"><?= et('home.pillar2.link', 'See the menu') ?> <?= icon('arrow-right', 16) ?></span></div></a>
+      <a class="pillar rv d1" href="<?= url('restaurant.php') ?>"><img src="<?= imgu('home.pillar2.img', 'assets/images/food-thali-rajasthan.jpg') ?>" alt="Pure vegetarian food at Jawai Mumal" loading="lazy"><div class="pillar__in"><div class="pillar__ic"><?= icon('utensils', 24) ?></div><h3><?= et('home.pillar2.title', 'Restaurant') ?></h3><p><?= et('home.pillar2.text', '100% vegetarian food from breakfast to dinner, with tea, coffee and a relaxed café.') ?></p><span class="link"><?= et('home.pillar2.link', 'See the menu') ?> <?= icon('arrow-right', 16) ?></span></div></a>
       <a class="pillar rv d2" href="<?= url('safari.php') ?>"><img src="<?= imgu('home.pillar3.img', 'assets/images/jawai-leopard-portrait.jpg') ?>" alt="Leopard resting on a log in the Jawai hills" loading="lazy"><div class="pillar__in"><div class="pillar__ic"><?= icon('car', 24) ?></div><h3><?= et('home.pillar3.title', 'Jawai Safari') ?></h3><p><?= et('home.pillar3.text', 'Dawn and dusk leopard drives in open 4x4 jeeps with local trackers.') ?></p><span class="link"><?= et('home.pillar3.link', 'Explore safaris') ?> <?= icon('arrow-right', 16) ?></span></div></a>
     </div>
   </div>
@@ -136,16 +136,16 @@ $n = count($slides);
 <section class="sec">
   <div class="wrap split split--rev">
     <div class="duo rv">
-      <figure class="frame"><img src="<?= imgu('home.food.img1', 'assets/images/food-gatte.jpg') ?>" alt="Gatte ki sabzi, a Rajasthani vegetarian classic" loading="lazy"></figure>
-      <figure class="frame"><img src="<?= imgu('home.food.img2', 'assets/images/food-ghevar.jpg') ?>" alt="Ghevar, a Rajasthani sweet" loading="lazy"></figure>
+      <figure class="frame"><img src="<?= imgu('home.food.img1', 'assets/images/food-gatte.jpg') ?>" alt="Vegetarian dish from the Jawai Mumal kitchen" loading="lazy"></figure>
+      <figure class="frame"><img src="<?= imgu('home.food.img2', 'assets/images/food-ghevar.jpg') ?>" alt="Vegetarian food at Jawai Mumal" loading="lazy"></figure>
     </div>
     <div class="rv d1">
       <span class="eyebrow eyebrow--dark"><?= et('home.food.eyebrow', 'Restaurant & café · 100% vegetarian') ?></span>
-      <h2><?= et('home.food.title', 'Rajasthani food, the Jawai village way') ?></h2>
-      <p><?= et('home.food.p1', 'Dal baati churma dunked in ghee, ker sangri from the desert, gatte ki sabzi, kadhi and bajra roti hot off the griddle with garlic chutney, the food of the villages around Jawai, cooked fresh in our kitchen.') ?></p>
-      <p><?= et('home.food.p2', 'Add tandoor classics, mirchi vada and pyaaz kachori, kulhad chai and cold chaas, and finish with moong dal halwa or malpua. Jain options on request.') ?></p>
+      <h2><?= et('home.food.title', 'Fresh vegetarian food in Bera') ?></h2>
+      <p><?= et('home.food.p1', 'Hot tea and coffee, poha and parathas for breakfast, sandwiches, Chinese favourites, rice and fresh rotis with vegetable and paneer curries, all cooked fresh in our kitchen.') ?></p>
+      <p><?= et('home.food.p2', 'Add a plate of paneer tikka, finish with a cup of masala tea, and ask about our Special Haldi Food. Jain options on request.') ?></p>
       <ul class="checks" style="color:var(--ink-2)">
-        <li><?= icon('check', 16) ?><?= et('home.food.c1', 'Pure vegetarian kitchen') ?></li><li><?= icon('check', 16) ?><?= et('home.food.c2', 'Village-style thali') ?></li><li><?= icon('check', 16) ?><?= et('home.food.c3', 'Café, chai & fresh drinks') ?></li><li><?= icon('check', 16) ?><?= et('home.food.c4', 'Group & party menus') ?></li>
+        <li><?= icon('check', 16) ?><?= et('home.food.c1', 'Pure vegetarian kitchen') ?></li><li><?= icon('check', 16) ?><?= et('home.food.c2', 'Veg & paneer curries') ?></li><li><?= icon('check', 16) ?><?= et('home.food.c3', 'Tea, coffee & café') ?></li><li><?= icon('check', 16) ?><?= et('home.food.c4', 'Group & party menus') ?></li>
       </ul>
       <div class="hero__cta"><a class="btn btn--dark" href="<?= url('restaurant.php') ?>"><?= et('home.food.b1', 'View the menu') ?></a><a class="btn btn--line" href="<?= url('book.php?type=dine') ?>"><?= et('home.food.b2', 'Reserve a table') ?></a></div>
     </div>

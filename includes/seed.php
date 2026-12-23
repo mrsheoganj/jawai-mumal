@@ -69,7 +69,7 @@ function jm_seed(PDO $pdo): void {
         ['What is the best time to visit Jawai?', 'November to February is the most comfortable: cool, clear mornings (often 8–12°C at dawn), basking leopards and migratory birds on the dam. March to June is hot but rewarding for sightings. July to September is green and dramatic, with fewer visitors.'],
         ['How many safari drives should we book?', 'Three or four drives (morning and evening on two days) give a fair chance of good sightings. Photographers often book more.'],
         ['How is Jawai different from a national park?', 'Jawai is an open, lived-in landscape of granite hills, villages and farms rather than a fenced park. Drives are in private open jeeps on village tracks, with no crowded convoys or fixed zones.'],
-        ['Is the restaurant vegetarian?', 'Yes, our kitchen is 100% vegetarian, with Rajasthani village food, tandoor dishes and a café. Jain options are available on request.'],
+        ['Is the restaurant vegetarian?', 'Yes, our kitchen is 100% vegetarian, with breakfast, Chinese, rice, rotis, vegetable and paneer curries and a café. Jain options are available on request.'],
         ['Can I book party or personal functions?', 'Yes. Birthdays, family functions, small weddings, corporate meets and personal celebrations are all welcome. Use the Party & Events tab or message us on WhatsApp with your date and guest count.'],
         ['What are check-in and check-out times?', 'Check-in is from 12:00 PM and check-out is by 11:00 AM. Early check-in or late check-out can be arranged on request.'],
         ['Is it suitable for children and older travellers?', 'Very much. Private jeeps let us set a gentle pace, shorten drives and plan comfortable breaks.'],
@@ -84,9 +84,9 @@ function jm_seed_slides(PDO $pdo): void {
     $I = 'assets/images/';
     $st = $pdo->prepare('INSERT INTO jm_slides (image,eyebrow,title,text,cta_label,cta_url,cta2_label,cta2_url,status,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)');
     $rows = [
-        [$I.'hotel-front.jpg', 'Bera · Jawai · Rajasthan', 'Stay in the heart of Jawai leopard country', 'A comfortable hotel, a pure-vegetarian Rajasthani kitchen and guided leopard safaris, all in Bera village, Pali.', 'Book your stay', '#book', 'Jawai safari', 'safari.php', 'active', 1],
+        [$I.'hotel-front.jpg', 'Bera · Jawai · Rajasthan', 'Stay in the heart of Jawai leopard country', 'A comfortable hotel, a pure-vegetarian kitchen and guided leopard safaris, all in Bera village, Pali.', 'Book your stay', '#book', 'Jawai safari', 'safari.php', 'active', 1],
         [$I.'jawai-leopard-walk.jpg', 'Jawai Safari', 'Leopards on the granite hills', 'Sunrise and sunset drives in open 4x4 jeeps with local trackers who read every alarm call and pugmark.', 'See safaris', 'safari.php', 'Request a safari', 'book.php?type=safari', 'active', 2],
-        [$I.'food-thali-rajasthan.jpg', 'Village flavours', 'Rajasthani food, the village way', 'Dal baati churma, ker sangri, bajra roti with ghee and more, a 100% vegetarian kitchen.', 'View the menu', 'restaurant.php', 'Reserve a table', 'book.php?type=dine', 'active', 3],
+        [$I.'food-thali-rajasthan.jpg', 'From our kitchen', 'Fresh vegetarian food in Bera', 'Tea, breakfast, Chinese, rice, rotis and paneer and vegetable curries, a 100% vegetarian kitchen.', 'View the menu', 'restaurant.php', 'Reserve a table', 'book.php?type=dine', 'active', 3],
     ];
     foreach ($rows as $r) { $st->execute($r); }
 }

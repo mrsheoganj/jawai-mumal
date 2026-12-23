@@ -14,7 +14,7 @@ function settings_schema(): array {
         'logo_light'     => ['Brand', 'Logo for dark backgrounds (transparent PNG)', 'image', 'assets/brand/wordmark-light.png'],
         'logo_emblem'    => ['Brand', 'Round emblem logo', 'image', 'assets/brand/emblem-512.png'],
         'font_pair'      => ['Brand', 'Website fonts', 'select:playfair-inter|baskerville-source|dmserif-dmsans|cormorant-jost', 'playfair-inter', 'Applies to the whole website and the admin panel.'],
-        'meta_description' => ['Brand', 'Search engine description', 'textarea', 'Jawai Mumal, hotel, pure-vegetarian Rajasthani restaurant and leopard safaris in Bera, Pali, Rajasthan, in the heart of Jawai leopard country.'],
+        'meta_description' => ['Brand', 'Search engine description', 'textarea', 'Jawai Mumal, hotel, pure-vegetarian restaurant and leopard safaris in Bera, Pali, Rajasthan, in the heart of Jawai leopard country.'],
 
 
         
@@ -62,7 +62,7 @@ function settings_schema(): array {
         // ---------------- Facilities
         'facilities'    => ['Facilities', 'Facilities list (one per line: icon|Title|Text)', 'textarea',
 "bed|Comfortable rooms|Clean, well-lit rooms with proper beds and hot water
-utensils|Vegetarian restaurant & café|Pure-veg Rajasthani village food, tandoor dishes and café
+utensils|Vegetarian restaurant & café|Pure-veg breakfast, curries, Chinese and café
 wifi|Free Wi-Fi|Stay connected across the property
 car-park|Parking|Safe parking for cars, jeeps and bikes
 compass|Safari desk|Leopard safaris and village visits arranged by us

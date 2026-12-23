@@ -329,6 +329,38 @@ function jm_migrate_menu_v13(): void {
         set_setting('menu_v13', '1');
     } catch (Throwable $e) { try { db()->rollBack(); } catch (Throwable $e2) {} }
 }
+/** v14: wording follows the new menu card (no Rajasthani village dishes claimed). Only replaces the old default wording; text typed in Admin is kept. */
+function jm_migrate_menu_copy_v14(): void {
+    if (get_setting_raw('menu_copy_v14') === '1') return;
+    try {
+        $set = [
+            'meta_description' => ['pure-vegetarian Rajasthani restaurant and leopard safaris', 'pure-vegetarian restaurant and leopard safaris'],
+            'facilities' => ['Pure-veg Rajasthani village food, tandoor dishes and café', 'Pure-veg breakfast, curries, Chinese and café'],
+        ];
+        foreach ($set as $k => $r) q("UPDATE jm_settings SET svalue = REPLACE(svalue, ?, ?) WHERE skey = ?", [$r[0], $r[1], $k]);
+        q("UPDATE jm_slides SET eyebrow = 'From our kitchen', title = 'Fresh vegetarian food in Bera', text = 'Tea, breakfast, Chinese, rice, rotis and paneer and vegetable curries, a 100% vegetarian kitchen.' WHERE title = 'Rajasthani food, the village way'");
+        q("UPDATE jm_faqs SET answer = REPLACE(answer, 'with Rajasthani village food, tandoor dishes and a café', 'with breakfast, Chinese, rice, rotis, vegetable and paneer curries and a café') WHERE answer LIKE '%Rajasthani village food, tandoor dishes%'");
+        q("UPDATE jm_slides SET text = REPLACE(text, 'pure-vegetarian Rajasthani kitchen', 'pure-vegetarian kitchen') WHERE text LIKE '%Rajasthani kitchen%'");
+        $rep = [
+            ['Our restaurant is pure vegetarian and cooks Rajasthani village food alongside tandoor and everyday favourites.', 'Our restaurant is pure vegetarian, with breakfast, Chinese, rice, rotis and a wide range of vegetable and paneer curries.'],
+            ['Our kitchen is 100% vegetarian and cooks Rajasthani village food.', 'Our kitchen is 100% vegetarian and cooks fresh to order.'],
+            ['Our restaurant serves a pure-vegetarian menu with village and tandoor dishes.', 'Our restaurant serves a pure-vegetarian menu of breakfast, curries, rice and rotis.'],
+            ['with Rajasthani village food, tandoor dishes and a café menu', 'with breakfast, Chinese, rice, rotis, vegetable and paneer curries and a café menu'],
+            ['with Rajasthani village food and tandoor dishes', 'with breakfast, Chinese, rice, rotis and vegetable and paneer curries'],
+            ['and cooks Rajasthani village food. See the', 'and cooks fresh to order. See the'],
+        ];
+        foreach ($rep as $r) q("UPDATE jm_blog SET body = REPLACE(body, ?, ?) WHERE body LIKE ?", [$r[0], $r[1], '%' . $r[0] . '%']);
+        // the "what to order" article described dishes that are not on the menu: rebuild it from the updated text
+        require_once __DIR__ . '/seed_blog_lib.php'; require_once __DIR__ . '/seed_blog6.php';
+        $specs = jm_blog_specs_6(); $slug = 'what-to-order-at-a-vegetarian-restaurant-in-bera';
+        $pool = ['jawai-leopard-walk', 'jawai-leopard-padma', 'jawai-leopard-rock', 'jawai-leopard-watch', 'jawai-leopard-stride', 'jawai-leopard-boulder', 'jawai-bandh', 'jawai-hills-view', 'jawai-granite-hill', 'jawai-lake-birds', 'jawai-rabari', 'jawai-village-hut', 'jawai-flamingo', 'jawai-peafowl', 'jawai-leopard-sunset'];
+        foreach ($specs as $k => $sp) if ($sp[0] === $slug) {
+            $r = jm_blog_build([$sp], 90 + $k, $pool)[0];
+            if (val('SELECT COUNT(*) FROM jm_blog WHERE slug = ?', [$slug])) q('UPDATE jm_blog SET title=?, excerpt=?, meta_title=?, meta_description=?, keywords=?, body=? WHERE slug=?', [$r[1], $r[5], $r[6], $r[7], $r[8], $r[9], $slug]);
+        }
+    } catch (Throwable $e) {}
+    set_setting('menu_copy_v14', '1');
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -346,6 +378,7 @@ jm_migrate_remove_family_v8();
 jm_migrate_private_only_v9();
 jm_migrate_phone_v10();
 jm_migrate_menu_v13();
+jm_migrate_menu_copy_v14();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();

@@ -27,7 +27,7 @@ function seo_defaults(): array {
     return [
         'home' => [
             'title' => 'Jawai Mumal | Hotel, Restaurant & Leopard Safari in Bera',
-            'desc'  => 'Stay at Jawai Mumal in Bera, Pali: AC rooms, a pure-vegetarian Rajasthani restaurant and private leopard safaris in the Jawai hills. Book on WhatsApp.',
+            'desc'  => 'Stay at Jawai Mumal in Bera, Pali: AC rooms, a pure-vegetarian restaurant and private leopard safaris in the Jawai hills. Book on WhatsApp.',
             'keywords' => 'Jawai hotel, hotel in Bera Rajasthan, Jawai leopard safari, Jawai Bandh stay, leopard safari Rajasthan, Jawai Mumal, Jawai resort, pure veg restaurant Bera, Jawai leopard hills hotel',
         ],
         'rooms' => [
@@ -36,9 +36,9 @@ function seo_defaults(): array {
             'keywords' => 'Jawai hotel rooms, hotel rooms Bera Rajasthan, stay near Jawai leopard hills, Jawai Bandh accommodation, hotel near Jawai dam, Bera hotel booking',
         ],
         'restaurant' => [
-            'title' => 'Pure Veg Rajasthani Restaurant in Bera, Jawai',
-            'desc'  => 'Pure-vegetarian Rajasthani village food in Bera: dal baati churma, ker sangri, gatte ki sabzi, bajra roti with ghee, tandoor specials and kulhad chai.',
-            'keywords' => 'pure veg restaurant Bera, Rajasthani food Jawai, dal baati churma Bera, vegetarian restaurant near Jawai, ker sangri, bajra roti, Rajasthani thali Pali',
+            'title' => 'Pure Veg Restaurant & Café in Bera, Jawai',
+            'desc'  => 'Pure-vegetarian restaurant and café in Bera: tea and coffee, breakfast, Chinese, rice, rotis, paneer and vegetable curries, and Special Haldi Food. Party bookings.',
+            'keywords' => 'pure veg restaurant Bera, vegetarian restaurant near Jawai, paneer dishes Bera, breakfast Bera, Chinese veg food Bera, cafe in Bera, restaurant near Jawai leopard hills',
         ],
         'safari' => [
             'title' => 'Jawai Leopard Safari Packages & Booking | Jawai Mumal',
@@ -52,7 +52,7 @@ function seo_defaults(): array {
         ],
         'gallery' => [
             'title' => 'Photo Gallery: Jawai Hotel, Food & Leopard Country',
-            'desc'  => 'Photos of Jawai Mumal in Bera: the hotel, rooms, Rajasthani vegetarian food and the granite hills, dam and wildlife of Jawai.',
+            'desc'  => 'Photos of Jawai Mumal in Bera: the hotel, rooms, vegetarian food and the granite hills, dam and wildlife of Jawai.',
             'keywords' => 'Jawai photos, Jawai leopard photos, Jawai Mumal gallery, Bera hotel photos, Jawai Bandh pictures',
         ],
         'contact' => [
@@ -98,7 +98,7 @@ function seo_global_defaults(): array {
         'seo_same_as'       => '',
         'seo_area_served'   => "Jawai\nBera\nPali district\nRajasthan",
         'seo_amenities'     => "Air conditioning\nFree Wi-Fi\nHot water\nPure-vegetarian restaurant\nLeopard safari arrangements\nParking\nHill views",
-        'seo_cuisine'       => "Rajasthani\nIndian\nVegetarian",
+        'seo_cuisine'       => "Indian\nChinese\nVegetarian",
         'seo_ga4'           => '',
         'seo_gtm'           => '',
         'seo_gsc'           => '',
@@ -159,7 +159,7 @@ function seo_hotel_ld(): array {
         'areaServed' => array_map(fn($a) => ['@type' => 'Place', 'name' => $a], seo_lines(seo_cfg('seo_area_served'))),
         'amenityFeature' => array_map(fn($a) => ['@type' => 'LocationFeatureSpecification', 'name' => $a, 'value' => true], seo_lines(seo_cfg('seo_amenities'))),
         'hasMap' => maps_open_url(),
-        'knowsAbout' => ['Jawai leopard safari', 'Rajasthani vegetarian cuisine', 'Rabari culture', 'Jawai Dam birdwatching'],
+        'knowsAbout' => ['Jawai leopard safari', 'Pure vegetarian cuisine', 'Rabari culture', 'Jawai Dam birdwatching'],
     ];
     if (setting('owner1_phone') !== '') $d['telephone'] = preg_replace('/[^\d+]/', '', setting('owner1_phone'));
     if (setting('email') !== '') $d['email'] = setting('email');
