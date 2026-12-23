@@ -16,7 +16,7 @@ if ($imgD && $imgM && $imgD === $imgM) $preloads[] = [$imgD, ''];
 else { if ($imgD) $preloads[] = [$imgD, '(min-width: 701px)']; if ($imgM) $preloads[] = [$imgM, '(max-width: 700px)']; }
 include __DIR__ . '/includes/header.php';
 
-$featRooms = rows("SELECT * FROM jm_rooms WHERE status='active' ORDER BY featured DESC, sort_order, id LIMIT 3");
+$featRooms = rows("SELECT * FROM jm_rooms WHERE status='active' ORDER BY sort_order, id LIMIT 6");
 $safaris   = rows("SELECT * FROM jm_safaris WHERE status='active' ORDER BY sort_order, id LIMIT 3");
 $attrs     = rows("SELECT * FROM jm_attractions WHERE status='active' ORDER BY sort_order, id LIMIT 6");
 $gallery   = rows("SELECT * FROM jm_gallery ORDER BY sort_order, id LIMIT 6");
@@ -110,7 +110,8 @@ $n = count($slides);
           <div class="card__body">
             <h3><a href="<?= url('room.php?slug=' . urlencode($r['slug'])) ?>" style="text-decoration:none"><?= e($r['name']) ?></a></h3>
             <p><?= e($r['tagline']) ?></p>
-            <ul class="meta"><li><?= icon('users', 16) ?><?= e($r['capacity']) ?></li><li><?= icon('bed', 16) ?><?= e($r['beds']) ?></li><li><?= icon('mountain', 16) ?><?= e($r['view_type']) ?></li></ul>
+            <ul class="meta"><?= room_meta_li($r) ?></ul>
+            <?= room_includes_html($r) ?>
             <div class="card__foot"><div class="price"><small><?= et('home.rooms.from', 'from') ?></small><?= money($r['price']) ?> <span>/ <?= et('home.rooms.night', 'night') ?></span></div><a class="btn btn--dark btn--sm" href="<?= url('room.php?slug=' . urlencode($r['slug'])) ?>"><?= et('home.rooms.details', 'Details') ?></a></div>
           </div>
         </article>

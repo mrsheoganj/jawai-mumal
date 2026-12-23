@@ -3,17 +3,7 @@
 function jm_seed(PDO $pdo): void {
     $I = 'assets/images/';
 
-    // ---------- Rooms (DEMO – replace names, prices and photos from Admin > Rooms)
-    $st = $pdo->prepare('INSERT INTO jm_rooms (slug,name,category,tagline,price,size,capacity,beds,view_type,image,gallery,description,amenities,inventory,featured,status,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-    $am = "Air conditioning\nFree Wi-Fi\nHot water 24 hours\nTea & coffee maker\nWork desk\nDaily housekeeping";
-    $rooms = [
-        ['premium-room', 'Premium Room', 'Premium', 'Calm, bright and made for easy stays', 2500, '240 sq ft', '2 adults + 1 child', '1 King bed', 'Hill side', $I.'room-premium.jpg', '', 'A comfortable air-conditioned room with a king bed, soft lighting and a quiet work corner. Our starting rate; rates vary with the season and we confirm the exact rate for your dates on WhatsApp.', $am, 8, 1, 1],
-        ['deluxe-room', 'Deluxe Room', 'Deluxe', 'A little more space to spread out', 3000, '280 sq ft', '2 adults + 1 child', '1 King bed', 'Garden side', $I.'room-deluxe.jpg', '', 'A roomier air-conditioned room with a king bed, sitting corner and good natural light, a relaxed base for a few days around Jawai.', $am, 6, 1, 2],
-        ['super-deluxe-room', 'Super Deluxe Room', 'Super Deluxe', 'Our most spacious double room', 3500, '320 sq ft', '2 adults + 2 children', '1 King bed + sofa', 'Hill side', $I.'room-suite.jpg', '', 'Our most spacious double room, with a king bed, sofa seating and a large window, good for longer stays and small families.', $am, 4, 1, 3],
-    ];
-    foreach ($rooms as $r) {
-        $st->execute([$r[0], $r[1], $r[2], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8], $r[9], $r[10], $r[11], $r[12], $r[13], $r[14], 'active', $r[15]]);
-    }
+    // ---------- Rooms: set up by jm_migrate_rooms_v15() (five room types with real photos)
 
     // ---------- Menu: the printed menu card (100% vegetarian; prices editable in admin)
     require_once __DIR__ . '/seed_menu.php'; jm_menu_insert_card(); set_setting('menu_v13', '1');

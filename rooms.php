@@ -21,7 +21,8 @@ page_head(t('rooms.head.eyebrow', 'Stay'), t('rooms.head.title', 'Rooms'), t('ro
           <div class="card__body">
             <h3><a href="<?= url('room.php?slug=' . urlencode($r['slug'])) ?>" style="text-decoration:none"><?= e($r['name']) ?></a></h3>
             <p><?= e($r['tagline']) ?></p>
-            <ul class="meta"><li><?= icon('users', 16) ?><?= e($r['capacity']) ?></li><li><?= icon('bed', 16) ?><?= e($r['beds']) ?></li><li><?= icon('building', 16) ?><?= e($r['size']) ?></li><li><?= icon('mountain', 16) ?><?= e($r['view_type']) ?></li></ul>
+            <ul class="meta"><?= room_meta_li($r) ?></ul>
+            <?= room_includes_html($r) ?>
             <div class="card__foot"><div class="price"><small><?= et('rooms.from', 'from') ?></small><?= money($r['price']) ?> <span>/ <?= et('rooms.night', 'night') ?></span></div>
               <div style="display:flex;gap:.5rem"><a class="btn btn--line btn--sm" href="<?= url('room.php?slug=' . urlencode($r['slug'])) ?>"><?= et('rooms.details', 'Details') ?></a><a class="btn btn--gold btn--sm" href="<?= url('book.php?type=stay&room=' . (int)$r['id']) ?>"><?= et('rooms.book', 'Book') ?></a></div></div>
           </div>

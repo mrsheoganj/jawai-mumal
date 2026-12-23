@@ -12,6 +12,7 @@ admin_crud([
     'capacity' => ['Capacity', 'text', 'e.g. 2 adults + 1 child', null, 4], 'beds' => ['Beds', 'text', 'e.g. 1 King bed', null, 4], 'view_type' => ['View', 'text', 'e.g. Hill view', null, 4],
     'featured' => ['Show on the home page', 'check', '', null, 12],
     'image' => ['Main photo', 'image'], 'gallery' => ['More photos', 'gallery'],
+    'inclusions' => ['Included in the rate (one per line)', 'textarea', 'e.g. Tea, Breakfast, Dinner, Water bottle. Leave empty to show nothing.', null, 12, ['max' => 500]],
     'description' => ['Description', 'textarea'], 'amenities' => ['Amenities (one per line)', 'textarea', 'Each line becomes a tick-list item on the room page.'],
   ],
   'defaults' => ['status' => 'active', 'price' => 3000, 'inventory' => 2, 'sort_order' => 10, 'featured' => 0],

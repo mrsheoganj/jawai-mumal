@@ -49,7 +49,7 @@ function jm_install_schema(PDO $pdo, string $type): void {
     $t = [
         "CREATE TABLE IF NOT EXISTS jm_settings (skey VARCHAR(100) PRIMARY KEY, svalue TEXT)$tail",
         "CREATE TABLE IF NOT EXISTS jm_admins (id $pk, username VARCHAR(100) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL, full_name VARCHAR(150), created_at $ts)$tail",
-        "CREATE TABLE IF NOT EXISTS jm_rooms (id $pk, slug VARCHAR(120) UNIQUE, name VARCHAR(200) NOT NULL, category VARCHAR(100), tagline VARCHAR(255), price INT NOT NULL DEFAULT 0, size VARCHAR(60), capacity VARCHAR(100), beds VARCHAR(100), view_type VARCHAR(150), image VARCHAR(500), gallery TEXT, description TEXT, amenities TEXT, inventory INT DEFAULT 1, featured INT DEFAULT 0, status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0, created_at $ts)$tail",
+        "CREATE TABLE IF NOT EXISTS jm_rooms (id $pk, slug VARCHAR(120) UNIQUE, name VARCHAR(200) NOT NULL, category VARCHAR(100), tagline VARCHAR(255), price INT NOT NULL DEFAULT 0, size VARCHAR(60), capacity VARCHAR(100), beds VARCHAR(100), view_type VARCHAR(150), image VARCHAR(500), gallery TEXT, description TEXT, amenities TEXT, inventory INT DEFAULT 1, featured INT DEFAULT 0, status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0, inclusions TEXT, created_at $ts)$tail",
         "CREATE TABLE IF NOT EXISTS jm_menu (id $pk, name VARCHAR(200) NOT NULL, category VARCHAR(100), price INT NOT NULL DEFAULT 0, veg INT DEFAULT 1, spice VARCHAR(30), description TEXT, image VARCHAR(500), tag VARCHAR(60), available INT DEFAULT 1, sort_order INT DEFAULT 0)$tail",
         "CREATE TABLE IF NOT EXISTS jm_safaris (id $pk, slug VARCHAR(120) UNIQUE, title VARCHAR(200) NOT NULL, duration VARCHAR(100), timing VARCHAR(200), price_pp INT NOT NULL DEFAULT 0, private_price INT NOT NULL DEFAULT 0, vehicle VARCHAR(150), difficulty VARCHAR(60), image VARCHAR(500), description TEXT, highlights TEXT, badge VARCHAR(60), status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0)$tail",
         "CREATE TABLE IF NOT EXISTS jm_attractions (id $pk, name VARCHAR(200) NOT NULL, category VARCHAR(60), distance VARCHAR(80), description TEXT, image VARCHAR(500), status VARCHAR(20) DEFAULT 'active', sort_order INT DEFAULT 0)$tail",
@@ -361,6 +361,16 @@ function jm_migrate_menu_copy_v14(): void {
     } catch (Throwable $e) {}
     set_setting('menu_copy_v14', '1');
 }
+/** v15: five room types with the hotel's own photos and what each rate includes (tea, breakfast, dinner, water). */
+function jm_migrate_rooms_v15(): void {
+    try { q('SELECT inclusions FROM jm_rooms LIMIT 1'); } catch (Throwable $e) { try { q('ALTER TABLE jm_rooms ADD COLUMN inclusions TEXT'); } catch (Throwable $e2) {} }
+    if (get_setting_raw('rooms_v15') === '1') return;
+    try {
+        require_once __DIR__ . '/seed_rooms.php';
+        jm_rooms_apply();
+        set_setting('rooms_v15', '1');
+    } catch (Throwable $e) {}
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -379,6 +389,7 @@ jm_migrate_private_only_v9();
 jm_migrate_phone_v10();
 jm_migrate_menu_v13();
 jm_migrate_menu_copy_v14();
+jm_migrate_rooms_v15();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();

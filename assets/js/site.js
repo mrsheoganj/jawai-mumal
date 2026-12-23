@@ -280,7 +280,7 @@
   /* Lightbox */
   var lb = $('#lb');
   if (lb) {
-    var links = $$('.mason a'), idx = 0, im = $('img', lb), cap = $('p', lb);
+    var links = $$('.mason a, .rgal a'), idx = 0, im = $('img', lb), cap = $('p', lb);
     var vis = function () { return links.filter(function (l) { return !l.hidden; }); };
     var show = function (i) { var v = vis(); if (!v.length) return; idx = (i + v.length) % v.length; im.src = v[idx].href; im.alt = v[idx].dataset.title || ''; cap.textContent = v[idx].dataset.title || ''; };
     var open = function () { lb.classList.add('is-open'); document.body.style.overflow = 'hidden'; $('.lb__x', lb).focus(); };

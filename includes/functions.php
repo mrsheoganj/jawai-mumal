@@ -62,6 +62,20 @@ function lines(?string $t): array {
 }
 
 // ---------- Formatting
+/** Room facts as <li> items; anything left empty in Admin is simply not shown. */
+function room_meta_li(array $r, int $size = 16, bool $withSize = true): string {
+    $o = '';
+    foreach ([['capacity', 'users'], ['beds', 'bed'], ['size', 'building'], ['view_type', 'mountain']] as [$k, $ic]) {
+        if ($k === 'size' && !$withSize) continue;
+        $v = trim((string)($r[$k] ?? '')); if ($v !== '') $o .= '<li>' . icon($ic, $size) . e($v) . '</li>';
+    }
+    return $o;
+}
+/** "Included in the rate" chips (tea, breakfast, dinner ...), empty string when nothing is set. */
+function room_includes_html(array $r): string {
+    $l = lines((string)($r['inclusions'] ?? '')); if (!$l) return '';
+    return '<p class="rinc"><span class="rinc__l">' . e(t('room.includes', 'Included')) . '</span>' . implode('', array_map(fn($x) => '<span class="rinc__c">' . icon('check', 14) . e($x) . '</span>', $l)) . '</p>';
+}
 function money($n): string {
     $n = (int)round((float)$n);
     $s = (string)abs($n);

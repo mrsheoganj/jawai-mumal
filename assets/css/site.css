@@ -724,3 +724,17 @@ body{background:#fff}
 .credit__body h3{margin:0 0 .35rem;font-size:1.05rem}
 .credit__body p{margin:.15rem 0}
 .credit__body a{text-decoration:underline;text-underline-offset:2px}
+
+/* room page photo gallery: one large photo and a grid of thumbnails, all open in the viewer */
+.rgal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.rgal__i{display:block;position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:var(--sand)}
+.rgal__i img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.rgal__i:hover img{transform:scale(1.05)}
+.rgal__i--main{grid-column:1/-1;aspect-ratio:4/3;border-radius:var(--r-lg);box-shadow:var(--sh-lg)}
+@media (max-width:600px){.rgal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* "Included" chips on room cards and the room page */
+.rinc{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.2rem 0 .1rem}
+.rinc__l{font:600 .7rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);margin-right:.2rem}
+.rinc__c{display:inline-flex;align-items:center;gap:.25rem;background:#f4f9f1;border:1px solid #d6e8cd;color:#2d6a3e;border-radius:999px;padding:.12rem .6rem;font-size:.82rem}
+.rinc-box{margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid #d6e8cd;background:#f7fbf4;border-radius:14px}
+.rinc-box h3{margin:0 0 .4rem;font-size:1.05rem}
