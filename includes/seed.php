@@ -15,44 +15,8 @@ function jm_seed(PDO $pdo): void {
         $st->execute([$r[0], $r[1], $r[2], $r[3], $r[4], $r[5], $r[6], $r[7], $r[8], $r[9], $r[10], $r[11], $r[12], $r[13], $r[14], 'active', $r[15]]);
     }
 
-    // ---------- Menu (100% vegetarian; prices are demo – edit in admin)
-    $st = $pdo->prepare('INSERT INTO jm_menu (name,category,price,veg,spice,description,image,tag,available,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)');
-    $menu = [
-        ['Jawai Village Thali', 'Village Rajasthani', 450, 1, 'Medium', 'The full village-style meal: dal, seasonal sabzi, kadhi, bajra roti with ghee, rice, papad, chutney, salad and a sweet.', $I.'food-thali-rajasthan.jpg', 'House special'],
-        ['Dal Baati Churma', 'Village Rajasthani', 380, 1, 'Medium', 'Wheat baati baked and dunked in ghee, five-lentil panchmel dal, garlic chutney and sweet churma.', $I.'food-dal-baati-churma.jpg', 'Signature'],
-        ['Ker Sangri', 'Village Rajasthani', 320, 1, 'Medium', 'Desert beans and berries tempered with cumin, dry mango and mustard oil, a classic of the Marwar villages.', '', 'Local'],
-        ['Gatte ki Sabzi', 'Village Rajasthani', 290, 1, 'Medium', 'Gram-flour dumplings simmered in a spiced yoghurt gravy.', '', ''],
-        ['Rajasthani Kadhi', 'Village Rajasthani', 220, 1, 'Mild', 'Tangy buttermilk and gram-flour curry with whole spices.', '', ''],
-        ['Bajra Roti with Ghee & Lasun Chutney', 'Village Rajasthani', 90, 1, 'Medium', 'Pearl-millet flatbread cooked on a griddle, served with white butter, ghee and red garlic chutney.', '', 'Village favourite'],
-        ['Raab (winter special)', 'Village Rajasthani', 160, 1, '', 'Warm millet porridge cooked in buttermilk with jaggery and ghee, a winter morning comfort. Available in season.', '', 'Seasonal'],
-        ['Mirchi Vada', 'Snacks & Chaat', 120, 1, 'Hot', 'Large green chilli stuffed with spiced potato, dipped in gram-flour batter and fried.', '', 'Popular'],
-        ['Pyaaz Kachori', 'Snacks & Chaat', 90, 1, 'Medium', 'Flaky kachori filled with spiced onion, served with tamarind and mint chutneys.', '', ''],
-        ['Dahi Vada', 'Snacks & Chaat', 130, 1, 'Mild', 'Soft lentil dumplings in whisked curd with sweet and tangy chutneys.', '', ''],
-        ['Paneer Tikka', 'Tandoor', 340, 1, 'Mild', 'Cottage cheese marinated in hung curd and spices, grilled in the tandoor.', $I.'food-thali-rajasthan.jpg', 'Popular'],
-        ['Hariyali Kebab', 'Tandoor', 280, 1, 'Mild', 'Spinach, peas and herb kebabs, crisp outside and soft within.', '', ''],
-        ['Tandoori Aloo', 'Tandoor', 240, 1, 'Medium', 'Baby potatoes marinated in yoghurt and spices, roasted till charred.', '', ''],
-        ['Paneer Butter Masala', 'Mains', 360, 1, 'Mild', 'Soft paneer in a rich tomato-cashew gravy.', '', ''],
-        ['Kadai Paneer', 'Mains', 350, 1, 'Medium', 'Paneer and peppers tossed in freshly ground kadai masala.', '', ''],
-        ['Dal Tadka', 'Mains', 240, 1, 'Mild', 'Yellow lentils tempered with ghee, garlic and cumin.', '', ''],
-        ['Dal Makhani', 'Mains', 280, 1, 'Mild', 'Black lentils simmered overnight with butter and cream.', '', ''],
-        ['Mix Vegetable', 'Mains', 260, 1, 'Medium', 'Seasonal vegetables in an onion-tomato masala.', '', ''],
-        ['Butter Naan', 'Breads & Rice', 70, 1, '', 'Soft tandoor-baked bread brushed with butter.', '', ''],
-        ['Tandoori Roti', 'Breads & Rice', 35, 1, '', 'Whole-wheat bread from the clay oven.', '', ''],
-        ['Jeera Rice', 'Breads & Rice', 180, 1, '', 'Basmati rice tempered with cumin.', '', ''],
-        ['Vegetable Pulao', 'Breads & Rice', 220, 1, 'Mild', 'Fragrant basmati cooked with vegetables and whole spices.', '', ''],
-        ['Moong Dal Halwa', 'Desserts', 180, 1, '', 'Slow-roasted lentil halwa with ghee, cardamom and almonds.', '', 'Winter favourite'],
-        ['Malpua with Rabdi', 'Desserts', 200, 1, '', 'Crisp-edged pancakes soaked in syrup, topped with thickened milk.', '', ''],
-        ['Churma Ladoo', 'Desserts', 120, 1, '', 'Crumbled wheat and ghee rolled with jaggery.', '', 'Local'],
-        ['Gulab Jamun', 'Desserts', 150, 1, '', 'Warm milk dumplings in cardamom syrup.', '', ''],
-        ['Kulhad Masala Chai', 'Café & Drinks', 60, 1, '', 'Strong milk tea with ginger and cardamom, served in a clay kulhad.', '', ''],
-        ['Masala Chaas', 'Café & Drinks', 70, 1, '', 'Spiced buttermilk with roasted cumin and mint, the village summer drink.', '', ''],
-        ['Sweet Lassi', 'Café & Drinks', 110, 1, '', 'Thick chilled curd drink, sweet or salted.', '', ''],
-        ['Cold Coffee', 'Café & Drinks', 140, 1, '', 'Chilled coffee with ice cream.', '', ''],
-        ['Fresh Lime Soda', 'Café & Drinks', 90, 1, '', 'Sweet, salted or mixed.', '', ''],
-    ];
-    foreach ($menu as $i => $m) {
-        $st->execute([$m[0], $m[1], $m[2], $m[3], $m[4], $m[5], $m[6], $m[7], 1, $i]);
-    }
+    // ---------- Menu: the printed menu card (100% vegetarian; prices editable in admin)
+    require_once __DIR__ . '/seed_menu.php'; jm_menu_insert_card(); set_setting('menu_v13', '1');
 
     // ---------- Safari packages (DEMO prices – edit in admin)
     $st = $pdo->prepare('INSERT INTO jm_safaris (slug,title,duration,timing,price_pp,private_price,vehicle,difficulty,image,description,highlights,badge,status,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)');

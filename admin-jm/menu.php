@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/_init.php'; require __DIR__ . '/_crud.php';
 admin_crud([
-  'table' => 'jm_menu', 'active' => 'menu', 'title' => 'Restaurant menu', 'singular' => 'dish', 'plural' => 'dishes', 'thumb' => 'image', 'order' => 'category, sort_order, id',
+  'table' => 'jm_menu', 'active' => 'menu', 'title' => 'Restaurant menu', 'singular' => 'dish', 'plural' => 'dishes', 'thumb' => 'image', 'order' => 'sort_order, id',
   'fields' => [
     'name' => ['Dish name', 'text', '', null, 6], 'category' => ['Category', 'text', 'e.g. Rajasthani Classics, Desserts, Café & Drinks', null, 6],
     'price' => ['Price (₹)', 'number', 'Between ₹0 and ₹50,000.', null, 3, ['min' => 0, 'max' => 50000]], 'available' => ['Available today', 'check', 'Untick to hide while out of stock.', null, 3],

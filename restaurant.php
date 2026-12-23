@@ -38,7 +38,7 @@ page_head(t('restaurant.head.eyebrow', 'Dining'), t('restaurant.head.title', 'Re
         <div class="dish" data-cat="<?= e($m['category']) ?>">
           <h3><span class="vd <?= $m['veg'] ? '' : 'vd--nv' ?>" title="<?= $m['veg'] ? 'Vegetarian' : 'Non-vegetarian' ?>"></span><?= e($m['name']) ?><?php if ($m['tag']): ?> <span class="pill"><?= e($m['tag']) ?></span><?php endif; ?></h3>
           <span class="price"><?= money($m['price']) ?></span>
-          <p><?= e($m['description']) ?><?= $m['spice'] ? ' · <em>' . e($m['spice']) . '</em>' : '' ?></p>
+          <?php if (trim((string)$m['description']) !== '' || $m['spice']): ?><p><?= e($m['description']) ?><?= $m['spice'] ? ($m['description'] ? ' · ' : '') . '<em>' . e($m['spice']) . '</em>' : '' ?></p><?php endif; ?>
         </div>
       <?php endforeach; ?>
     </div>
