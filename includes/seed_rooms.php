@@ -5,7 +5,7 @@
  * Everything here can be changed afterwards in Admin > Rooms (names, rates, photos, inclusions, order).
  */
 function jm_room_defs(): array {
-    $am = "Wall-mounted TV\nElectric kettle\nAttached bathroom with shower\nHot water (geyser)\nWash basin with mirror\nWork table and chairs\nBlackout window blinds\nBedside tables";
+    $am = "Air conditioning\nWi-Fi\nWall-mounted TV\nElectric kettle\nAttached bathroom with shower\nHot water (geyser)\nWash basin with mirror\nWork table and chairs\nBlackout window blinds\nBedside tables";
     $d = 'A clean, comfortable double room with a dark-wood bed, soft linen, a wall-mounted TV, a work table with chairs and an attached bathroom with hot water.';
     $table = [
         // slug, name, category, tagline, rate, number of photos, description, included in the rate

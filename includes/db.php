@@ -371,6 +371,19 @@ function jm_migrate_rooms_v15(): void {
         set_setting('rooms_v15', '1');
     } catch (Throwable $e) {}
 }
+/** v16: the rooms are air-conditioned and have Wi-Fi (confirmed by the hotel). Adds both to the five room types once. */
+function jm_migrate_rooms_ac_wifi_v16(): void {
+    if (get_setting_raw('rooms_acwifi_v16') === '1') return;
+    try {
+        foreach (rows("SELECT id, amenities FROM jm_rooms WHERE slug IN ('premium-room','deluxe-room','super-deluxe-room','executive-room','signature-room')") as $r) {
+            $a = (string)$r['amenities']; $add = '';
+            if (stripos($a, 'air condition') === false) $add .= "Air conditioning\n";
+            if (stripos($a, 'wi-fi') === false && stripos($a, 'wifi') === false) $add .= "Wi-Fi\n";
+            if ($add !== '') q('UPDATE jm_rooms SET amenities = ? WHERE id = ?', [$add . $a, (int)$r['id']]);
+        }
+    } catch (Throwable $e) {}
+    set_setting('rooms_acwifi_v16', '1');
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -390,6 +403,7 @@ jm_migrate_phone_v10();
 jm_migrate_menu_v13();
 jm_migrate_menu_copy_v14();
 jm_migrate_rooms_v15();
+jm_migrate_rooms_ac_wifi_v16();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();
