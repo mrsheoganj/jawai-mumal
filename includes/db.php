@@ -399,6 +399,15 @@ function jm_migrate_room_photos_v17(): void {
         set_setting('room_photos_v17', '1');
     } catch (Throwable $e) {}
 }
+/** v18: second contact number changed from 95113 09522 to +91 91664 59545. Only replaces the old number; any other value typed in Admin is kept. */
+function jm_migrate_phone2_v18(): void {
+    if (get_setting_raw('phone2_v18') === '1') return;
+    try {
+        q("UPDATE jm_settings SET svalue = ? WHERE REPLACE(REPLACE(REPLACE(svalue, ' ', ''), '+', ''), '-', '') IN ('919511309522', '9511309522') AND skey = 'owner2_phone'", ['+91 91664 59545']);
+        q("UPDATE jm_settings SET svalue = ? WHERE skey = 'whatsapp' AND REPLACE(REPLACE(REPLACE(svalue, ' ', ''), '+', ''), '-', '') IN ('919511309522', '9511309522')", ['919166459545']);
+        set_setting('phone2_v18', '1');
+    } catch (Throwable $e) {}
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -420,6 +429,7 @@ jm_migrate_menu_copy_v14();
 jm_migrate_rooms_v15();
 jm_migrate_rooms_ac_wifi_v16();
 jm_migrate_room_photos_v17();
+jm_migrate_phone2_v18();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();

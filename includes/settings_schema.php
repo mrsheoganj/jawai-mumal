@@ -36,7 +36,7 @@ function settings_schema(): array {
         'owner1_phone' => ['Contact', 'Contact 1 – phone', 'text', '+91 83066 39203'],
         'owner2_name'  => ['Contact', 'Contact 2 – name', 'text', 'Devendra Singh'],
         'owner2_role'  => ['Contact', 'Contact 2 – role', 'text', 'Reservations'],
-        'owner2_phone' => ['Contact', 'Contact 2 – phone', 'text', '+91 95113 09522'],
+        'owner2_phone' => ['Contact', 'Contact 2 – phone', 'text', '+91 91664 59545'],
         'whatsapp'     => ['Contact', 'WhatsApp number (digits only, with country code)', 'text', '918306639203'],
         'email'        => ['Contact', 'Public email shown in the footer and contact page (leave empty to hide)', 'text', 'booking@jawaimumal.com', 'Use the booking address. info@jawaimumal.com is for the admin only and is not shown on the website.'],
         'address'      => ['Contact', 'Address', 'textarea', "Near Up-Tehsil Office, Bera Village,\nBera–Bali Road, District Pali,\nRajasthan, India"],
