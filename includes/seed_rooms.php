@@ -8,16 +8,16 @@ function jm_room_defs(): array {
     $am = "Air conditioning\nWi-Fi\nWall-mounted TV\nElectric kettle\nAttached bathroom with shower\nHot water (geyser)\nWash basin with mirror\nWork table and chairs\nBlackout window blinds\nBedside tables";
     $d = 'A clean, comfortable double room with a dark-wood bed, soft linen, a wall-mounted TV, a work table with chairs and an attached bathroom with hot water.';
     $table = [
-        // slug, name, category, tagline, rate, number of photos, description, included in the rate
-        ['premium-room', 'Premium Room', 'Premium', 'Simple, clean and great value', 2500, 7, $d . ' Our starting rate; rates vary with the season and we confirm the exact rate for your dates on WhatsApp.', ''],
-        ['deluxe-room', 'Deluxe Room', 'Deluxe', 'Comfortable, bright and made for easy stays', 3000, 7, $d, ''],
-        ['super-deluxe-room', 'Super Deluxe Room', 'Super Deluxe', 'Stay with tea and breakfast included', 3500, 7, $d . ' Tea and breakfast are included in the rate.', "Tea\nBreakfast"],
-        ['executive-room', 'Executive Room', 'Executive', 'Breakfast and dinner included', 4000, 7, $d . ' Tea, breakfast and dinner are included in the rate.', "Tea\nBreakfast\nDinner"],
-        ['signature-room', 'Signature Room', 'Signature', 'Meals, tea and water included', 5500, 8, $d . ' A water bottle, tea, breakfast and dinner are included in the rate.', "Water bottle\nTea\nBreakfast\nDinner"],
+        // slug, name, category, tagline, rate, chosen photos (first = main), description, included in the rate
+        ['premium-room', 'Premium Room', 'Premium', 'Simple, clean and great value', 2500, [1, 3, 4], $d . ' Our starting rate; rates vary with the season and we confirm the exact rate for your dates on WhatsApp.', ''],
+        ['deluxe-room', 'Deluxe Room', 'Deluxe', 'Comfortable, bright and made for easy stays', 3000, [1, 4, 5, 6], $d, ''],
+        ['super-deluxe-room', 'Super Deluxe Room', 'Super Deluxe', 'Stay with tea and breakfast included', 3500, [1, 3, 6], $d . ' Tea and breakfast are included in the rate.', "Tea\nBreakfast"],
+        ['executive-room', 'Executive Room', 'Executive', 'Breakfast and dinner included', 4000, [1, 3, 4, 5], $d . ' Tea, breakfast and dinner are included in the rate.', "Tea\nBreakfast\nDinner"],
+        ['signature-room', 'Signature Room', 'Signature', 'Meals, tea and water included', 5500, [1, 3, 4, 8], $d . ' A water bottle, tea, breakfast and dinner are included in the rate.', "Water bottle\nTea\nBreakfast\nDinner"],
     ];
     $out = [];
-    foreach ($table as $i => [$slug, $name, $cat, $tag, $price, $count, $desc, $inc]) {
-        $gal = []; for ($k = 2; $k <= $count; $k++) $gal[] = "assets/images/rooms/$slug-$k.jpg";
+    foreach ($table as $i => [$slug, $name, $cat, $tag, $price, $photos, $desc, $inc]) {
+        $gal = []; foreach (array_slice($photos, 1) as $k) $gal[] = "assets/images/rooms/$slug-$k.jpg";
         $out[] = ['slug' => $slug, 'name' => $name, 'category' => $cat, 'tagline' => $tag, 'price' => $price, 'size' => '', 'capacity' => '', 'beds' => 'Double bed', 'view_type' => '',
                   'image' => "assets/images/rooms/$slug-1.jpg", 'gallery' => implode("\n", $gal), 'description' => $desc, 'amenities' => $am, 'inclusions' => $inc, 'sort_order' => $i + 1];
     }
@@ -44,7 +44,5 @@ function jm_rooms_apply(): void {
     $n = (int)val('SELECT COALESCE(MAX(sort_order),0) FROM jm_gallery');
     foreach (jm_room_defs() as $r) {
         $st->execute([$r['name'], 'Rooms', $r['image'], ++$n]);
-        $g = lines($r['gallery']);
-        if (count($g) >= 6) $st->execute([$r['name'] . ', bathroom', 'Rooms', $g[count($g) - 1], ++$n]);
     }
 }

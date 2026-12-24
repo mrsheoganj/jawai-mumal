@@ -384,6 +384,21 @@ function jm_migrate_rooms_ac_wifi_v16(): void {
     } catch (Throwable $e) {}
     set_setting('rooms_acwifi_v16', '1');
 }
+/** v17: weaker room photos removed (blurred, tilted, lens flare, duplicates). Takes them out of the rooms and the gallery; anything added in Admin is kept. */
+function jm_migrate_room_photos_v17(): void {
+    if (get_setting_raw('room_photos_v17') === '1') return;
+    try {
+        $drop = ['premium-room' => [2, 5, 6, 7], 'deluxe-room' => [2, 3, 7], 'super-deluxe-room' => [2, 4, 5, 7], 'executive-room' => [2, 6, 7], 'signature-room' => [2, 5, 6, 7]];
+        foreach ($drop as $slug => $nums) {
+            $bad = array_map(fn($n) => "assets/images/rooms/$slug-$n.jpg", $nums);
+            foreach (rows('SELECT id, gallery FROM jm_rooms WHERE slug = ?', [$slug]) as $r) {
+                q('UPDATE jm_rooms SET gallery = ? WHERE id = ?', [implode("\n", array_values(array_diff(lines((string)$r['gallery']), $bad))), (int)$r['id']]);
+            }
+            foreach ($bad as $b) q('DELETE FROM jm_gallery WHERE image = ?', [$b]);
+        }
+        set_setting('room_photos_v17', '1');
+    } catch (Throwable $e) {}
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -404,6 +419,7 @@ jm_migrate_menu_v13();
 jm_migrate_menu_copy_v14();
 jm_migrate_rooms_v15();
 jm_migrate_rooms_ac_wifi_v16();
+jm_migrate_room_photos_v17();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();
