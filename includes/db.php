@@ -417,6 +417,14 @@ function jm_migrate_rooms_count_v19(): void {
         set_setting('rooms_count_v19', '1');
     } catch (Throwable $e) {}
 }
+/** v20: no upper limit on guests per booking any more. A limit can be set again in Admin > Site content > Booking rules. */
+function jm_migrate_no_guest_limit_v20(): void {
+    if (get_setting_raw('no_guest_limit_v20') === '1') return;
+    try {
+        if (get_setting_raw('max_guests') !== null) set_setting('max_guests', '0');
+        set_setting('no_guest_limit_v20', '1');
+    } catch (Throwable $e) {}
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -440,6 +448,7 @@ jm_migrate_rooms_ac_wifi_v16();
 jm_migrate_room_photos_v17();
 jm_migrate_phone2_v18();
 jm_migrate_rooms_count_v19();
+jm_migrate_no_guest_limit_v20();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();

@@ -56,8 +56,8 @@ function settings_schema(): array {
         'notify_email'  => ['Booking rules', 'Email me every new booking request (optional)', 'text', 'info@jawaimumal.com', 'Needs mail to be enabled on your hosting. WhatsApp and the admin Bookings page always work.'],
         'checkin_time'  => ['Booking rules', 'Check-in time', 'text', '12:00 PM'],
         'checkout_time' => ['Booking rules', 'Check-out time', 'text', '11:00 AM'],
-        'max_guests'    => ['Booking rules', 'Max guests per booking', 'number', '12'],
-        'guests_per_room' => ['Booking rules', 'Guests per room', 'number', '2', 'The booking form asks for enough rooms for the group and the estimate counts all of them.'],
+        'max_guests'    => ['Booking rules', 'Max guests per booking (0 = no limit)', 'number', '0'],
+        'guests_per_room' => ['Booking rules', 'Guests per room (0 = no rule)', 'number', '2', 'The booking form asks for enough rooms for the group and the estimate counts all of them.'],
         'dine_slots'    => ['Booking rules', 'Dining time slots (comma separated)', 'text', '08:00 AM, 12:30 PM, 01:30 PM, 07:30 PM, 08:30 PM, 09:30 PM'],
 
         // ---------------- Facilities

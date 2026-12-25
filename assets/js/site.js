@@ -217,16 +217,18 @@
   var money = function (n) { return '₹' + Math.round(n).toString().replace(/\B(?=(\d{2})*\d{3}(?!\d))/g, ','); };
   var sIn = $('#s-in'), sOut = $('#s-out'), sRoom = $('#s-room'), sG = $('#s-g'), sR = $('#s-r'), sHint = $('#s-rh'), moreRooms = false;
   /* rooms follow the number of guests: too few rooms cannot be picked, extra rooms stay if the guest asked for them */
+  function roomsFor() { var per = parseInt(sR.dataset.per, 10) || 0; return per ? Math.ceil((parseInt(sG.value, 10) || 1) / per) : 1; }
   function fitRooms() {
-    if (!sG || !sR) return; var per = parseInt(sR.dataset.per, 10) || 2, g = parseInt(sG.value, 10) || 1, need = Math.ceil(g / per);
-    $$('option', sR).forEach(function (o) { o.disabled = o.hidden = +o.value < need || +o.value > g; });
+    var per = parseInt(sR.dataset.per, 10) || 0, g = parseInt(sG.value, 10) || 1, need = roomsFor();
+    sR.min = need; sR.max = g;
     if (!moreRooms || +sR.value < need || +sR.value > g) { sR.value = need; moreRooms = false; }
+    if (sR.classList.contains('is-bad')) showMsg(sR, '');
     if (sHint) { sHint.textContent = 'Each room takes up to ' + per + (per > 1 ? ' guests' : ' guest') + (need > 1 ? ', so ' + g + ' guests need at least ' + need + ' rooms.' : '.'); sHint.classList.toggle('is-on', need > 1); }
   }
   if (sG && sR) {
-    moreRooms = +sR.value > Math.ceil(+sG.value / (+sR.dataset.per || 2)); fitRooms();
-    sG.addEventListener('change', function () { fitRooms(); estStay(); });
-    sR.addEventListener('change', function () { moreRooms = +sR.value > Math.ceil(+sG.value / (+sR.dataset.per || 2)); estStay(); });
+    moreRooms = +sR.value > roomsFor(); fitRooms();
+    sG.addEventListener('input', function () { if (+sG.value > 0) { fitRooms(); estStay(); } });
+    sR.addEventListener('input', function () { moreRooms = +sR.value > roomsFor(); estStay(); });
   }
   function estStay() {
     var f = sIn && sIn.closest('form'), est = f && $('[data-est]', f); if (!est) return;

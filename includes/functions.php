@@ -247,9 +247,11 @@ function wa_digits(string $phone): string {
     return strlen($d) === 10 ? '91' . $d : ltrim($d, '0');
 }
 /** Plain-text summary of a booking row, ready for WhatsApp (uses *bold*). */
-/** Guests allowed in one room (Admin > Site content > Booking rules). */
-function guests_per_room(): int { return max(1, (int)setting('guests_per_room', '2')); }
-function rooms_needed(int $guests): int { return (int)ceil(max(1, $guests) / guests_per_room()); }
+/** Guests allowed in one room; 0 = no rule (Admin > Site content > Booking rules). */
+function guests_per_room(): int { return max(0, (int)setting('guests_per_room', '2')); }
+function rooms_needed(int $guests): int { $p = guests_per_room(); return $p > 0 ? (int)ceil(max(1, $guests) / $p) : 1; }
+/** Largest group one request can be for. 0 or empty in Admin = no limit; 999 only stops typing mistakes. */
+function max_guests(): int { $m = (int)setting('max_guests', '0'); return $m > 0 ? min($m, 999) : 999; }
 /** "5 guests · 3 rooms" (rooms only for stays that have them; older requests show guests only) */
 function booking_party(array $b): string {
     $g = (int)$b['guests']; $r = (int)($b['rooms'] ?? 0);

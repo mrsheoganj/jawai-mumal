@@ -5,12 +5,12 @@ if (!in_array($bookTab, ['stay', 'dine', 'safari', 'event', 'enquiry'], true)) $
 $bRooms = rows("SELECT id,name,price FROM jm_rooms WHERE status='active' ORDER BY sort_order,id");
 $bSafaris = rows("SELECT id,title FROM jm_safaris WHERE status='active' ORDER BY sort_order,id");
 $slots = array_values(array_filter(array_map('trim', explode(',', setting('dine_slots')))));
-$maxG = max(1, (int)setting('max_guests', '12'));
+$maxG = max_guests(); $perRoom = guests_per_room();
 $sel = fn($a, $b) => (string)$a === (string)$b ? ' selected' : '';
 $preRoom = (int)($_GET['room'] ?? ($bookRoom ?? 0));
 $preSaf  = (int)($_GET['safari'] ?? ($bookSafari ?? 0));
 $tabs = ['stay' => ['bed', t('book.tab.stay', 'Stay')], 'dine' => ['utensils', t('book.tab.dine', 'Table')], 'safari' => ['car', t('book.tab.safari', 'Safari')], 'event' => ['party', t('book.tab.event', 'Party & Events')], 'enquiry' => ['message', t('book.tab.enquiry', 'Enquiry')]];
-$guestOpts = function ($def = 2) use ($maxG) { $o = ''; for ($i = 1; $i <= $maxG; $i++) $o .= '<option value="' . $i . '"' . ($i === $def ? ' selected' : '') . '>' . $i . ' ' . ($i === 1 ? 'guest' : 'guests') . '</option>'; return $o; };
+$guestBox = fn(string $id) => '<input type="number" id="' . $id . '" name="guests" inputmode="numeric" min="1" max="' . $maxG . '" step="1" value="' . min(2, $maxG) . '" required>';
 $formHead = function ($type) { return '<form method="post" action="' . e(url('book.php')) . '" class="bform" data-type="' . $type . '" novalidate>' . csrf_field() . '<input type="hidden" name="type" value="' . $type . '"><div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>'; };
 ?>
 <div class="bookbox" id="bookbox">
@@ -26,9 +26,9 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
     <div class="fgrid">
       <div class="f"><label for="s-in">Check-in</label><input type="date" id="s-in" name="date_from" required></div>
       <div class="f"><label for="s-out">Check-out</label><input type="date" id="s-out" name="date_to" required></div>
-      <div class="f"><label for="s-g">Guests</label><select id="s-g" name="guests"><?= $guestOpts(2) ?></select></div>
-      <div class="f"><label for="s-r">Rooms</label><select id="s-r" name="rooms" data-per="<?= guests_per_room() ?>" aria-describedby="s-rh"><?php for ($i = 1; $i <= $maxG; $i++): ?><option value="<?= $i ?>"<?= $i === rooms_needed(min(2, $maxG)) ? ' selected' : '' ?>><?= $i ?> room<?= $i === 1 ? '' : 's' ?></option><?php endfor; ?></select></div>
-      <p class="f f--12 rhint" id="s-rh" role="status"><?= e('Each room takes up to ' . guests_per_room() . ' guest' . (guests_per_room() === 1 ? '' : 's') . '.') ?></p>
+      <div class="f"><label for="s-g">Guests</label><?= $guestBox('s-g') ?></div>
+      <div class="f"><label for="s-r">Rooms</label><input type="number" id="s-r" name="rooms" inputmode="numeric" min="1" max="<?= $maxG ?>" step="1" value="<?= rooms_needed(min(2, $maxG)) ?>" required data-per="<?= $perRoom ?>"<?= $perRoom ? ' aria-describedby="s-rh"' : '' ?>></div>
+      <?php if ($perRoom): ?><p class="f f--12 rhint" id="s-rh" role="status"><?= e('Each room takes up to ' . $perRoom . ' guest' . ($perRoom === 1 ? '' : 's') . '.') ?></p><?php endif; ?>
       <div class="f f--4 f--room"><label for="s-room">Room type</label>
         <select id="s-room" name="item_id"><option value="0" data-price="0">Any available room</option>
         <?php foreach ($bRooms as $r): ?><option value="<?= $r['id'] ?>" data-price="<?= (int)$r['price'] ?>" data-tax="<?= gst_rate((int)$r['price']) ?>"<?= $sel($preRoom, $r['id']) ?>><?= e($r['name']) ?>, <?= money($r['price']) ?>/night</option><?php endforeach; ?></select></div>
@@ -48,7 +48,7 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
     <div class="fgrid">
       <div class="f"><label for="d-d">Date</label><input type="date" id="d-d" name="date_from" required></div>
       <div class="f"><label for="d-t">Time</label><select id="d-t" name="time_slot"><?php foreach ($slots as $s): ?><option><?= e($s) ?></option><?php endforeach; ?></select></div>
-      <div class="f"><label for="d-g">Guests</label><select id="d-g" name="guests"><?= $guestOpts(2) ?></select></div>
+      <div class="f"><label for="d-g">Guests</label><?= $guestBox('d-g') ?></div>
       <div class="f"><label for="d-w">Seating</label><select id="d-w" name="item_name"><option>Restaurant</option><option>Café</option><option>Outdoor / terrace</option></select></div>
       <div class="f f--4"><label for="d-n">Your name</label><input id="d-n" name="name" autocomplete="name" required minlength="2" maxlength="80" pattern="[\p{L}\p{M} .'\-]{2,80}" title="Letters and spaces only, 2 to 80 characters"></div>
       <div class="f f--4"><label for="d-p">Phone / WhatsApp</label><input id="d-p" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" pattern="\+?[0-9][0-9 ()\-]{6,24}" placeholder="98765 43210 or +44 7911 123456" title="Indian mobile or an international number. Add your country code with + for numbers outside India."></div>
@@ -66,7 +66,7 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
       <div class="f f--6"><label for="f-s">Safari</label>
         <select id="f-s" name="item_id" required><?php foreach ($bSafaris as $s): ?><option value="<?= $s['id'] ?>"<?= $sel($preSaf, $s['id']) ?>><?= e($s['title']) ?></option><?php endforeach; ?></select></div>
       <div class="f"><label for="f-d">Date</label><input type="date" id="f-d" name="date_from" required></div>
-      <div class="f"><label for="f-g">Guests</label><select id="f-g" name="guests"><?= $guestOpts(2) ?></select></div>
+      <div class="f"><label for="f-g">Guests</label><?= $guestBox('f-g') ?></div>
       <input type="hidden" name="mode" value="private">
       <p class="f f--12 muted" style="margin:0;font-size:.92rem"><?= et('book.safari.private', 'Every safari is in a private open jeep for your group.') ?></p>
       <div class="f f--4"><label for="f-n">Your name</label><input id="f-n" name="name" autocomplete="name" required minlength="2" maxlength="80" pattern="[\p{L}\p{M} .'\-]{2,80}" title="Letters and spaces only, 2 to 80 characters"></div>
@@ -84,7 +84,7 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
     <div class="fgrid">
       <div class="f"><label for="e-t">Occasion</label><select id="e-t" name="item_name"><option>Birthday party</option><option>Family function</option><option>Engagement / small wedding</option><option>Corporate meet</option><option>Personal celebration</option><option>Other</option></select></div>
       <div class="f"><label for="e-d">Date</label><input type="date" id="e-d" name="date_from" required></div>
-      <div class="f"><label for="e-g">Guests</label><input type="number" id="e-g" name="guests" min="2" max="500" value="20" required></div>
+      <div class="f"><label for="e-g">Guests</label><input type="number" id="e-g" name="guests" inputmode="numeric" min="1" max="<?= $maxG ?>" step="1" value="<?= min(20, $maxG) ?>" required></div>
       <div class="f"><label for="e-p">Phone / WhatsApp</label><input id="e-p" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" pattern="\+?[0-9][0-9 ()\-]{6,24}" placeholder="98765 43210 or +44 7911 123456" title="Indian mobile or an international number. Add your country code with + for numbers outside India."></div>
       <div class="f f--6"><label for="e-n">Your name</label><input id="e-n" name="name" autocomplete="name" required minlength="2" maxlength="80" pattern="[\p{L}\p{M} .'\-]{2,80}" title="Letters and spaces only, 2 to 80 characters"></div>
       <div class="f f--6"><label for="e-no">Plans & menu ideas (optional)</label><input id="e-no" name="notes" maxlength="600" placeholder="Decoration, cake, music…"></div>

@@ -29,8 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             case 'map_lng': $e = v_coord($v, false, $label); break;
             case 'tax_percent': case 'tax_percent_high': if ($v !== '' && ($x = v_int($v, 0, 50, $label))) $e = $x; break;
             case 'tax_threshold': if ($v !== '' && ($x = v_int($v, 0, 1000000, $label))) $e = $x; break;
-            case 'guests_per_room': if ($v !== '' && ($x = v_int($v, 1, 10, $label))) $e = $x; break;
-            case 'max_guests': if ($v !== '' && ($x = v_int($v, 1, 50, $label))) $e = $x; break;
+            case 'guests_per_room': if ($v !== '' && ($x = v_int($v, 0, 20, $label))) $e = $x; break;
+            case 'max_guests': if ($v !== '' && ($x = v_int($v, 0, 999, $label))) $e = $x; break;
             case 'site_url': if ($v !== '' && !preg_match('#^https://#i', $v)) $e = $label . ' must start with https://'; elseif ($v !== '') $e = v_url($v, true, $label); break;
         }
         if ($e) $errs[] = $e; else $toSave[$k] = $v;

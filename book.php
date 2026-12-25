@@ -28,15 +28,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $itemName = v_clean($_POST['item_name'] ?? '');
         $nights = 0; $amount = 0; $tax = 0; $rooms = 0;
         $isDate = fn($d) => (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
-        $maxGuests = ['stay' => 12, 'dine' => 30, 'safari' => 12, 'event' => 500, 'enquiry' => 50][$type] ?? 20;
-        $maxGuests = max($maxGuests, (int)setting('max_guests', '12'));   // the form offers up to this many, so accept them too
+        $maxGuests = max_guests();
         $today = date('Y-m-d'); $horizon = date('Y-m-d', strtotime('+2 years'));
 
         if ($e = v_name($name, 'Your name')) $errors[] = $e;
         [$phoneNorm, $pe] = v_phone($phone); if ($pe) $errors[] = $pe; else $phone = $phoneNorm;
         if ($e = v_email($email)) $errors[] = $e;
         if ($e = v_note($notes, 600, 'Your request')) $errors[] = $e;
-        if ($guests < 1 || $guests > $maxGuests) $errors[] = 'Guests must be between 1 and ' . $maxGuests . ' for this request. For larger groups please message us on WhatsApp.';
+        if ($guests < 1 || $guests > $maxGuests) $errors[] = 'Please enter the number of guests, from 1 to ' . $maxGuests . '.';
         if ($slot !== '' && !preg_match('/^[\p{L}\p{N} :.,\-\x{2013}&()\/]{1,40}$/u', $slot)) $errors[] = 'Please choose a valid time.';
         if ($itemName !== '' && mb_strlen($itemName) > 80) $errors[] = 'That selection is not valid.';
         if ($type !== 'enquiry') {
