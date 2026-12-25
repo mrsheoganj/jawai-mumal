@@ -28,7 +28,7 @@ if (seo_cfg('blog_in_menu') === '1') $nav['blog'] = [t('nav.blog', 'Journal'), '
 <?= font_head() ?>
 <link rel="stylesheet" href="<?= asset('assets/css/site.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/motion.css') ?>">
-<noscript><style>.rv{opacity:1!important;transform:none!important}.preloader{display:none!important}</style></noscript>
+<noscript><style>.rv{opacity:1!important;transform:none!important}.loader{display:none!important}</style></noscript>
 </head>
 <body class="<?= e($bodyClass ?? '') ?>" data-tax="<?= e(setting('tax_percent')) ?>" data-hit="<?= e(url('hit.php')) ?>">
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="<?= e(t('loader.label', 'Loading')) ?>">

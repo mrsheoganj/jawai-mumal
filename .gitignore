@@ -36,3 +36,4 @@ data/.last_check
 data/.update.lock
 data/first-login.txt
 dist/
+data/.hits_idx

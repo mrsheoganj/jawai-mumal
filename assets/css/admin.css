@@ -166,3 +166,6 @@ body.login{display:grid;grid-template-columns:1.1fr .9fr;min-height:100vh;backgr
 .side>*{flex-shrink:0}
 .side .side__brand{padding-bottom:1.2rem}
 .side__foot{margin-top:auto;padding-bottom:.4rem}
+
+/* The hidden attribute always wins. Without this, .card{display:flex} and similar rules kept filtered items on screen. */
+[hidden]{display:none!important}

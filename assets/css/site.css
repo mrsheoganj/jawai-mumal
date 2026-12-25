@@ -385,9 +385,6 @@ body{animation:pagein .6s var(--ease) both}
 .rmap .pulse.p2{animation-delay:1.6s}
 @keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
 .routes__foot{display:flex;gap:.5rem;justify-content:center;align-items:center;margin:1.6rem 0 0;font-size:.9rem;color:rgba(250,246,236,.65);text-align:center}
-@media (max-width:640px){
-  .rmap{display:none}
-}
 
 /* ---------- Mobile app-style UI ---------- */
 .mnav,.nav__bd,.nav__extra{display:none}
@@ -738,3 +735,15 @@ body{background:#fff}
 .rinc__c{display:inline-flex;align-items:center;gap:.25rem;background:#f4f9f1;border:1px solid #d6e8cd;color:#2d6a3e;border-radius:999px;padding:.12rem .6rem;font-size:.82rem}
 .rinc-box{margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid #d6e8cd;background:#f7fbf4;border-radius:14px}
 .rinc-box h3{margin:0 0 .4rem;font-size:1.05rem}
+
+/* The hidden attribute always wins. Without this, .card{display:flex} and similar rules kept filtered items on screen. */
+[hidden]{display:none!important}
+/* small-screen fixes */
+.price span{white-space:nowrap}
+.rlive__fallback a{justify-self:center}
+@media (max-width:900px){.tab{white-space:normal;overflow-wrap:normal}}
+@media (max-width:560px){.f--room{grid-column:span 12}}
+@media (max-width:420px){.card__foot .price span{display:block;margin-top:.3rem}}
+/* distance wheel on phones: bigger numbers, place names are in the numbered list below it */
+@media (max-width:640px){.rmap .rkm{font-size:32px}.rmap .rname,.rmap .ringlbl{display:none}.rmap .rn{font-size:24px}.rmap .cmp text{font-size:24px}}
+.card .rinc{margin-bottom:.9rem}

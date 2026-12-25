@@ -26,7 +26,10 @@ function url(string $path = ''): string {
 function img(?string $p): string {
     $p = (string)$p;
     if ($p === '') return url('assets/brand/emblem-512.png');
-    return preg_match('#^https?://#', $p) ? $p : url($p);
+    if (preg_match('#^https?://#', $p)) return $p;
+    // brand files keep their name when they are redrawn, so add the file date: browsers then never show an old cached logo
+    if (strpos($p, 'assets/brand/') === 0 && strpos($p, '?') === false && is_file(__DIR__ . '/../' . $p)) return url($p) . '?v=' . filemtime(__DIR__ . '/../' . $p);
+    return url($p);
 }
 function redirect(string $to): void { header('Location: ' . $to); exit; }
 
@@ -172,9 +175,9 @@ function page_head(string $eyebrow, string $title, string $sub, string $image): 
 }
 /** Amenity text -> icon */
 function amenity_icon(string $t): string {
-    $t = strtolower($t);
-    foreach (['wi-fi' => 'wifi', 'wifi' => 'wifi', 'air' => 'wind', 'hot water' => 'droplets', 'tea' => 'coffee', 'coffee' => 'coffee', 'terrace' => 'sunset', 'view' => 'mountain', 'window' => 'mountain', 'pool' => 'waves', 'desk' => 'list', 'fridge' => 'droplets', 'housekeeping' => 'sparkles', 'seating' => 'bed', 'lounge' => 'bed', 'parking' => 'car-park'] as $k => $i)
-        if (strpos($t, $k) !== false) return $i;
+    // whole words only: "chairs" is not "air", "steam" is not "tea"
+    foreach (['wi-?fi' => 'wifi', 'air[- ]?con\w*|ac|a/c' => 'wind', 'hot water|geyser' => 'droplets', 'shower|bath\w*|wash\w*' => 'droplets', 'tea|coffee|kettle' => 'coffee', 'blinds?|curtains?|blackout' => 'moon', 'beds?|bedside|seating|lounge' => 'bed', 'terrace|balcony' => 'sunset', 'view' => 'mountain', 'pool' => 'waves', 'housekeeping' => 'sparkles', 'parking' => 'car-park'] as $k => $i)
+        if (preg_match('~\b(?:' . $k . ')\b~i', $t)) return $i;
     return 'check';
 }
 

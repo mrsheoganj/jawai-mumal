@@ -26,8 +26,8 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
     <div class="fgrid">
       <div class="f"><label for="s-in">Check-in</label><input type="date" id="s-in" name="date_from" required></div>
       <div class="f"><label for="s-out">Check-out</label><input type="date" id="s-out" name="date_to" required></div>
-      <div class="f"><label for="s-g">Guests</label><select id="s-g" name="guests"><?= $guestOpts(2) ?></select></div>
-      <div class="f"><label for="s-room">Room</label>
+      <div class="f f--room"><label for="s-g">Guests</label><select id="s-g" name="guests"><?= $guestOpts(2) ?></select></div>
+      <div class="f f--room"><label for="s-room">Room</label>
         <select id="s-room" name="item_id"><option value="0" data-price="0">Any available room</option>
         <?php foreach ($bRooms as $r): ?><option value="<?= $r['id'] ?>" data-price="<?= (int)$r['price'] ?>" data-tax="<?= gst_rate((int)$r['price']) ?>"<?= $sel($preRoom, $r['id']) ?>><?= e($r['name']) ?>, <?= money($r['price']) ?>/night</option><?php endforeach; ?></select></div>
       <div class="f f--4"><label for="s-n">Your name</label><input id="s-n" name="name" autocomplete="name" required minlength="2" maxlength="80" pattern="[\p{L}\p{M} .'\-]{2,80}" title="Letters and spaces only, 2 to 80 characters"></div>

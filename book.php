@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nights = 0; $amount = 0; $tax = 0;
         $isDate = fn($d) => (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
         $maxGuests = ['stay' => 12, 'dine' => 30, 'safari' => 12, 'event' => 500, 'enquiry' => 50][$type] ?? 20;
+        $maxGuests = max($maxGuests, (int)setting('max_guests', '12'));   // the form offers up to this many, so accept them too
         $today = date('Y-m-d'); $horizon = date('Y-m-d', strtotime('+2 years'));
 
         if ($e = v_name($name, 'Your name')) $errors[] = $e;
@@ -80,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               [$code, $type, mb_substr($name, 0, 150), mb_substr($phone, 0, 40), mb_substr($email, 0, 150), $itemId ?: null, mb_substr($itemName, 0, 250),
                $isDate($from) ? $from : null, ($type === 'stay' && $isDate($to)) ? $to : null, mb_substr($slot, 0, 40), $guests, $nights, $amount, $tax, $spam ? 'Spam' : 'New', mb_substr($notes, 0, 2000)]);
             $_SESSION['book_hits'] = array_merge(array_values($tries), [time()]);
+            $_SESSION['my_codes'] = array_slice(array_merge($_SESSION['my_codes'] ?? [], [$code]), -10);
             $saved = row('SELECT * FROM jm_bookings WHERE code = ?', [$code]);
             if ($saved && !$spam) notify_booking($saved);
             if (($_POST['via'] ?? '') === 'wa' && $saved) redirect(wa_link(booking_wa_message($saved)));   // saved in admin AND opened in WhatsApp
@@ -90,7 +92,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $done = isset($_GET['done']) ? preg_replace('/[^A-Z0-9\-]/', '', strtoupper($_GET['done'])) : '';
-$b = $done ? row('SELECT * FROM jm_bookings WHERE code = ?', [$done]) : null;
+// booking details (name, phone, dates) are shown only to the visitor who made the request, never to someone guessing codes
+$b = $done && in_array($done, $_SESSION['my_codes'] ?? [], true) ? row('SELECT * FROM jm_bookings WHERE code = ?', [$done]) : null;
 
 $seoKey = 'book'; if ($done) $seo = ['noindex' => true];
 $active = '';

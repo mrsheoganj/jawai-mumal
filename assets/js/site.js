@@ -12,10 +12,13 @@
     var wait = Math.max(0, (firstVisit ? 1100 : 350) - (Date.now() - shownAt));
     setTimeout(function () { loader.classList.add('is-done'); try { sessionStorage.setItem('jmSeen', '1'); } catch (e) {} }, wait);
   };
-  var showLoader = function () { if (loader) { loader.style.animation = 'none'; loader.classList.remove('is-done'); } };
+  /* When a tap opens the WhatsApp app instead of a new page this page stays open, so the loading screen must always go away again */
+  var loaderT = 0, dropLoader = function () { clearTimeout(loaderT); if (loader) loader.classList.add('is-done'); };
+  var showLoader = function () { if (loader) { loader.style.animation = 'none'; loader.classList.remove('is-done'); clearTimeout(loaderT); loaderT = setTimeout(dropLoader, 12000); } };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && document.readyState === 'complete') setTimeout(dropLoader, 600); });
   if (document.readyState === 'complete') hideLoader(); else window.addEventListener('load', hideLoader);
   setTimeout(hideLoader, 5000);
-  window.addEventListener('pageshow', function (e) { if (e.persisted && loader) loader.classList.add('is-done'); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) dropLoader(); });
 
 
   /* Header */
@@ -28,7 +31,7 @@
       var o = nav.classList.toggle('is-open'); tgl.setAttribute('aria-expanded', o);
     });
     $$('#navlinks a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('is-open'); tgl.setAttribute('aria-expanded', 'false'); }); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { nav.classList.remove('is-open'); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); tgl.setAttribute('aria-expanded', 'false'); tgl.focus(); } });
   }
 
   /* Drawer backdrop */
@@ -128,7 +131,9 @@
       $$('.ritem').forEach(function (it) { it.classList.toggle('is-dim', !(k === 'all' || it.dataset.kind === k)); });
       if (!any) rm.setView([RD.hotel.lat, RD.hotel.lng], 12); else rm.fitBounds(b, { padding: [60, 60], maxZoom: 12 });
     };
-    var setChip = function (k) { $$('.rfilter .chip').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.kind === k); }); };
+    var chipView = function () { var c = $('.rfilter .chip[aria-pressed=true]'); if (c) { var s = c.parentNode; s.scrollLeft = c.offsetLeft - s.offsetLeft - (s.clientWidth - c.offsetWidth) / 2; } };
+    var setChip = function (k) { $$('.rfilter .chip').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.kind === k); }); chipView(); };
+    chipView();
     var showRTab = function (k) {
       $$('[data-rtab]').forEach(function (t) { var on = t.dataset.rtab === k; t.setAttribute('aria-selected', on); var pn = $('#rp-' + t.dataset.rtab); if (pn) pn.hidden = !on; });
       if (k === 'map') { buildMap(); if (rm) setTimeout(function () { rm.invalidateSize(); }, 60); } else { var w = $('#rp-wheel'); if (w) w.classList.add('is-in'); }
@@ -213,7 +218,7 @@
   var sIn = $('#s-in'), sOut = $('#s-out'), sRoom = $('#s-room');
   function estStay() {
     var f = sIn && sIn.closest('form'), est = f && $('[data-est]', f); if (!est) return;
-    if (sIn.value) { var m = new Date(sIn.value); m.setDate(m.getDate() + 1); sOut.min = iso(m); if (sOut.value && sOut.value <= sIn.value) sOut.value = ''; }
+    if (sIn.value) { var m = new Date(sIn.value + 'T00:00:00'); m.setDate(m.getDate() + 1); sOut.min = iso(m); if (sOut.value && sOut.value <= sIn.value) sOut.value = ''; }
     var opt = sRoom ? sRoom.selectedOptions[0] : null, price = opt ? parseInt(opt.dataset.price || 0, 10) : 0, tax = opt ? parseFloat(opt.dataset.tax || 0) : 0;
     if (sIn.value && sOut.value && price) {
       var n = Math.round((new Date(sOut.value) - new Date(sIn.value)) / 864e5);
@@ -243,6 +248,7 @@
     var v = i.value.trim();
     if (i.required && v === '') return 'This field is required.';
     if (rules[i.name]) { var m = rules[i.name](v, i); if (m) return m; }
+    if (i.type === 'number' && v) { var nv = Number(v); if (nv % 1 || nv < +i.min || nv > +i.max) return 'Please enter a number from ' + i.min + ' to ' + i.max + '.'; }
     if (i.type === 'date' && v) {
       if (i.min && v < i.min) return 'Please choose today or a later date.';
       if (i.max && v > i.max) return 'Please choose a date within the next 2 years.';
@@ -280,12 +286,15 @@
   /* Lightbox */
   var lb = $('#lb');
   if (lb) {
-    var links = $$('.mason a, .rgal a'), idx = 0, im = $('img', lb), cap = $('p', lb);
+    var links = $$('.mason a, .rgal a'), idx = 0, im = $('img', lb), cap = $('p', lb), from = null;
     var vis = function () { return links.filter(function (l) { return !l.hidden; }); };
     var show = function (i) { var v = vis(); if (!v.length) return; idx = (i + v.length) % v.length; im.src = v[idx].href; im.alt = v[idx].dataset.title || ''; cap.textContent = v[idx].dataset.title || ''; };
     var open = function () { lb.classList.add('is-open'); document.body.style.overflow = 'hidden'; $('.lb__x', lb).focus(); };
-    var close = function () { lb.classList.remove('is-open'); document.body.style.overflow = ''; };
-    links.forEach(function (l) { l.addEventListener('click', function (e) { e.preventDefault(); show(vis().indexOf(l)); open(); }); });
+    var close = function () { lb.classList.remove('is-open'); document.body.style.overflow = ''; if (from) from.focus({ preventScroll: true }); };
+    links.forEach(function (l) { l.addEventListener('click', function (e) { e.preventDefault(); from = l; show(vis().indexOf(l)); open(); }); });
+    var lx = null;
+    lb.addEventListener('touchstart', function (e) { lx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    lb.addEventListener('touchend', function (e) { if (lx === null) return; var dx = e.changedTouches[0].clientX - lx; lx = null; if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1)); }, { passive: true });
     $('.lb__x', lb).addEventListener('click', close);
     $('.lb__p', lb).addEventListener('click', function () { show(idx - 1); });
     $('.lb__n', lb).addEventListener('click', function () { show(idx + 1); });

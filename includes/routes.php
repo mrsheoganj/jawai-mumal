@@ -65,14 +65,29 @@ $payload = ['defKind' => $defKind, 'hotel' => ['lat' => $hLat, 'lng' => $hLng, '
           <svg viewBox="0 0 800 560" role="img" aria-label="<?= et('routes.alt', 'Distance wheel: each place is drawn in its true compass direction from the hotel and at its true straight-line distance') ?>">
             <?php foreach ([0.25, 0.5, 0.75, 1] as $f): $rr = 70 + 185 * $f; ?><circle class="ring" cx="<?= $cx ?>" cy="<?= $cy ?>" r="<?= round($rr) ?>"/><text class="ringlbl" x="<?= $cx + 6 ?>" y="<?= round($cy - $rr - 4) ?>"><?= round($maxS * $f) ?> km</text><?php endforeach; ?>
             <g class="cmp"><path d="M<?= $cx ?> 12 V538 M<?= $cx - 255 ?> <?= $cy ?> H<?= $cx + 255 ?>" /><text x="<?= $cx ?>" y="9" text-anchor="middle">N</text><text x="<?= $cx ?>" y="556" text-anchor="middle">S</text><text x="<?= $cx + 268 ?>" y="<?= $cy + 5 ?>">E</text><text x="<?= $cx - 268 ?>" y="<?= $cy + 5 ?>" text-anchor="end">W</text></g>
-            <?php foreach ($items as $i => $o): if (!$o['has']) continue; $rad = 70 + 185 * ($o['straight'] / $maxS); $a = deg2rad($o['bearing'] - 90); $x = $cx + $rad * cos($a); $y = $cy + $rad * sin($a); $right = cos($a) >= 0; $d = 'M' . $cx . ' ' . $cy . ' L' . round($x, 1) . ' ' . round($y, 1); ?>
+            <?php /* labels: right, left, below or above the pin, whichever does not cover another pin or label */
+              $pins = []; foreach ($items as $i => $o) { if (!$o['has']) continue; $rd = 70 + 185 * ($o['straight'] / $maxS); $an = deg2rad($o['bearing'] - 90); $pins[$i] = [$cx + $rd * cos($an), $cy + $rd * sin($an)]; }
+              $taken = [[$cx - 42, $cy - 42, $cx + 42, $cy + 42]]; $lab = [];
+              foreach ($pins as $i => [$px, $py]) {
+                  $side = ['r' => [$px + 30, $py - 28, $px + 180, $py + 20, 'start', $px + 30, $py - 2], 'l' => [$px - 180, $py - 28, $px - 30, $py + 20, 'end', $px - 30, $py - 2],
+                           'b' => [$px - 75, $py + 25, $px + 75, $py + 66, 'middle', $px, $py + 46], 'a' => [$px - 75, $py - 66, $px + 75, $py - 25, 'middle', $px, $py - 45]];
+                  $best = null; $bestHits = 99;
+                  foreach (cos(deg2rad($items[$i]['bearing'] - 90)) >= 0 ? ['r', 'b', 'a', 'l'] : ['l', 'b', 'a', 'r'] as $k) {
+                      [$x1, $y1, $x2, $y2] = $side[$k]; $hits = ($x1 < 0 || $x2 > 800 || $y1 < -10 || $y2 > 560) ? 1 : 0;
+                      foreach ($taken as $t) if ($x1 < $t[2] && $x2 > $t[0] && $y1 < $t[3] && $y2 > $t[1]) $hits++;
+                      foreach ($pins as $j => $p) if ($j !== $i && $x1 < $p[0] + 22 && $x2 > $p[0] - 22 && $y1 < $p[1] + 22 && $y2 > $p[1] - 22) $hits++;
+                      if ($hits < $bestHits) { $best = $side[$k]; $bestHits = $hits; }
+                  }
+                  $lab[$i] = $best; $taken[] = $best;
+              } ?>
+            <?php foreach ($items as $i => $o): if (!$o['has']) continue; $rad = 70 + 185 * ($o['straight'] / $maxS); $a = deg2rad($o['bearing'] - 90); $x = $cx + $rad * cos($a); $y = $cy + $rad * sin($a); $d = 'M' . $cx . ' ' . $cy . ' L' . round($x, 1) . ' ' . round($y, 1); ?>
               <g class="rnode" data-r="<?= $o['id'] ?>" style="--i:<?= $i ?>">
                 <path class="rline" d="<?= $d ?>" pathLength="1"/>
                 <circle class="rdot" r="4"><animateMotion dur="<?= 3 + $i * .6 ?>s" repeatCount="indefinite" path="<?= $d ?>" begin="<?= $i * .4 ?>s"/></circle>
                 <circle class="rpin" cx="<?= round($x, 1) ?>" cy="<?= round($y, 1) ?>" r="22"/>
                 <text class="rn" x="<?= round($x, 1) ?>" y="<?= round($y + 6, 1) ?>" text-anchor="middle"><?= $o['n'] ?></text>
-                <text class="rkm" x="<?= round($x + ($right ? 30 : -30), 1) ?>" y="<?= round($y - 2, 1) ?>" text-anchor="<?= $right ? 'start' : 'end' ?>"><?= e($fmtKm($o['km'])) ?> km</text>
-                <text class="rname" x="<?= round($x + ($right ? 30 : -30), 1) ?>" y="<?= round($y + 15, 1) ?>" text-anchor="<?= $right ? 'start' : 'end' ?>"><?= e(($o['code'] ?: mb_strimwidth(preg_replace('/ \(.*/', '', $o['name']), 0, 16, '…')) . ' · ' . $o['compass']) ?></text>
+                <text class="rkm" x="<?= round($lab[$i][5], 1) ?>" y="<?= round($lab[$i][6], 1) ?>" text-anchor="<?= $lab[$i][4] ?>"><?= e($fmtKm($o['km'])) ?> km</text>
+                <text class="rname" x="<?= round($lab[$i][5], 1) ?>" y="<?= round($lab[$i][6] + 17, 1) ?>" text-anchor="<?= $lab[$i][4] ?>"><?= e(($o['code'] ?: mb_strimwidth(preg_replace('/ \(.*/', '', $o['name']), 0, 16, '…')) . ' · ' . $o['compass']) ?></text>
               </g>
             <?php endforeach; ?>
             <g class="rhub"><circle class="pulse" cx="<?= $cx ?>" cy="<?= $cy ?>" r="40"/><circle class="pulse p2" cx="<?= $cx ?>" cy="<?= $cy ?>" r="40"/><circle cx="<?= $cx ?>" cy="<?= $cy ?>" r="38" fill="#fff" stroke="#c9973f" stroke-width="2"/><image href="<?= e(img(setting('logo_emblem'))) ?>" x="<?= $cx - 34 ?>" y="<?= $cy - 34 ?>" width="68" height="68"/></g>
