@@ -26,14 +26,16 @@ $formHead = function ($type) { return '<form method="post" action="' . e(url('bo
     <div class="fgrid">
       <div class="f"><label for="s-in">Check-in</label><input type="date" id="s-in" name="date_from" required></div>
       <div class="f"><label for="s-out">Check-out</label><input type="date" id="s-out" name="date_to" required></div>
-      <div class="f f--room"><label for="s-g">Guests</label><select id="s-g" name="guests"><?= $guestOpts(2) ?></select></div>
-      <div class="f f--room"><label for="s-room">Room</label>
+      <div class="f"><label for="s-g">Guests</label><select id="s-g" name="guests"><?= $guestOpts(2) ?></select></div>
+      <div class="f"><label for="s-r">Rooms</label><select id="s-r" name="rooms" data-per="<?= guests_per_room() ?>" aria-describedby="s-rh"><?php for ($i = 1; $i <= $maxG; $i++): ?><option value="<?= $i ?>"<?= $i === rooms_needed(min(2, $maxG)) ? ' selected' : '' ?>><?= $i ?> room<?= $i === 1 ? '' : 's' ?></option><?php endfor; ?></select></div>
+      <p class="f f--12 rhint" id="s-rh" role="status"><?= e('Each room takes up to ' . guests_per_room() . ' guest' . (guests_per_room() === 1 ? '' : 's') . '.') ?></p>
+      <div class="f f--4 f--room"><label for="s-room">Room type</label>
         <select id="s-room" name="item_id"><option value="0" data-price="0">Any available room</option>
         <?php foreach ($bRooms as $r): ?><option value="<?= $r['id'] ?>" data-price="<?= (int)$r['price'] ?>" data-tax="<?= gst_rate((int)$r['price']) ?>"<?= $sel($preRoom, $r['id']) ?>><?= e($r['name']) ?>, <?= money($r['price']) ?>/night</option><?php endforeach; ?></select></div>
       <div class="f f--4"><label for="s-n">Your name</label><input id="s-n" name="name" autocomplete="name" required minlength="2" maxlength="80" pattern="[\p{L}\p{M} .'\-]{2,80}" title="Letters and spaces only, 2 to 80 characters"></div>
       <div class="f f--4"><label for="s-p">Phone / WhatsApp</label><input id="s-p" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" pattern="\+?[0-9][0-9 ()\-]{6,24}" placeholder="98765 43210 or +44 7911 123456" title="Indian mobile or an international number. Add your country code with + for numbers outside India."></div>
       <div class="f f--4"><label for="s-e">Email (optional)</label><input id="s-e" name="email" type="email" autocomplete="email" maxlength="120"></div>
-      <div class="f f--12"><label for="s-no">Requests (optional)</label><input id="s-no" name="notes" maxlength="600" placeholder="Arrival time, extra bed, celebration…"></div>
+      <div class="f f--8"><label for="s-no">Requests (optional)</label><input id="s-no" name="notes" maxlength="600" placeholder="Arrival time, celebration…"></div>
     </div>
     <div class="formfoot"><p><?= icon('shield-check', 18) ?><span><?= et('book.stay.note', 'No payment online. Our team confirms availability and the final rate on WhatsApp.') ?></span></p>
       <div><span class="est" data-est></span> <button class="btn btn--gold" type="submit"><?= et('book.stay.btn', 'Request booking') ?> <?= icon('arrow-right', 18) ?></button> <button class="wa-ico wa-ico--submit" type="submit" name="via" value="wa" aria-label="<?= e(t('book.wa', 'Book on WhatsApp')) ?>" title="<?= e(t('book.wa', 'Book on WhatsApp')) ?>"><?= icon('whatsapp', 26) ?><span class="wa-lbl"><?= e(t('book.wa.lbl', 'Book on WhatsApp')) ?></span></button></div></div>

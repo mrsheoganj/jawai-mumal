@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $slot   = v_clean($_POST['time_slot'] ?? '');
         $itemId = (int)($_POST['item_id'] ?? 0);
         $itemName = v_clean($_POST['item_name'] ?? '');
-        $nights = 0; $amount = 0; $tax = 0;
+        $nights = 0; $amount = 0; $tax = 0; $rooms = 0;
         $isDate = fn($d) => (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d) !== false;
         $maxGuests = ['stay' => 12, 'dine' => 30, 'safari' => 12, 'event' => 500, 'enquiry' => 50][$type] ?? 20;
         $maxGuests = max($maxGuests, (int)setting('max_guests', '12'));   // the form offers up to this many, so accept them too
@@ -54,9 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 else {
                     $nights = (int)round((strtotime($to) - strtotime($from)) / 86400);
                     if ($nights > 60) $errors[] = 'For stays longer than 60 nights please message us on WhatsApp.';
+                    $need = rooms_needed($guests); $rooms = isset($_POST['rooms']) ? (int)$_POST['rooms'] : $need;
+                    if ($rooms < $need) $errors[] = 'Each room takes up to ' . guests_per_room() . ' guest' . (guests_per_room() === 1 ? '' : 's') . '. Please choose at least ' . $need . ' rooms for ' . $guests . ' guests.';
+                    elseif ($rooms > $guests) $errors[] = 'You have chosen more rooms than guests. Please check the number of rooms.';
                     $room = $itemId ? row("SELECT * FROM jm_rooms WHERE id=? AND status='active'", [$itemId]) : null;
                     $itemName = $room ? $room['name'] : 'Any available room';
-                    if ($room) { $amount = $nights * (int)$room['price']; $tax = (int)round($amount * gst_rate((int)$room['price']) / 100); }
+                    if ($room) { $amount = $nights * $rooms * (int)$room['price']; $tax = (int)round($amount * gst_rate((int)$room['price']) / 100); }
                 }
             } elseif ($type === 'safari') {
                 $s = row("SELECT * FROM jm_safaris WHERE id=? AND status='active'", [$itemId]);
@@ -77,9 +80,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$errors) {
             $code = booking_code($type); $spam = booking_looks_spam($name, $email, $notes);
-            q('INSERT INTO jm_bookings (code,type,guest_name,phone,email,item_id,item_name,date_from,date_to,time_slot,guests,nights,amount,tax,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            q('INSERT INTO jm_bookings (code,type,guest_name,phone,email,item_id,item_name,date_from,date_to,time_slot,guests,rooms,nights,amount,tax,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
               [$code, $type, mb_substr($name, 0, 150), mb_substr($phone, 0, 40), mb_substr($email, 0, 150), $itemId ?: null, mb_substr($itemName, 0, 250),
-               $isDate($from) ? $from : null, ($type === 'stay' && $isDate($to)) ? $to : null, mb_substr($slot, 0, 40), $guests, $nights, $amount, $tax, $spam ? 'Spam' : 'New', mb_substr($notes, 0, 2000)]);
+               $isDate($from) ? $from : null, ($type === 'stay' && $isDate($to)) ? $to : null, mb_substr($slot, 0, 40), $guests, $rooms, $nights, $amount, $tax, $spam ? 'Spam' : 'New', mb_substr($notes, 0, 2000)]);
             $_SESSION['book_hits'] = array_merge(array_values($tries), [time()]);
             $_SESSION['my_codes'] = array_slice(array_merge($_SESSION['my_codes'] ?? [], [$code]), -10);
             $saved = row('SELECT * FROM jm_bookings WHERE code = ?', [$code]);
@@ -109,7 +112,7 @@ include __DIR__ . '/includes/header.php';
         <p>Your reference number is</p>
         <div class="code"><?= e($done) ?></div>
         <?php if ($b): ?>
-          <p><strong><?= e($b['item_name']) ?></strong><?php if ($b['date_from']): ?><br><?= e(fmt_date($b['date_from'])) ?><?= $b['date_to'] ? ' → ' . e(fmt_date($b['date_to'])) : '' ?><?= $b['time_slot'] ? ' · ' . e($b['time_slot']) : '' ?><?php endif; ?><br><?= (int)$b['guests'] ?> guest<?= $b['guests'] > 1 ? 's' : '' ?></p>
+          <p><strong><?= e($b['item_name']) ?></strong><?php if ($b['date_from']): ?><br><?= e(fmt_date($b['date_from'])) ?><?= $b['date_to'] ? ' → ' . e(fmt_date($b['date_to'])) : '' ?><?= $b['time_slot'] ? ' · ' . e($b['time_slot']) : '' ?><?php endif; ?><br><?= e(booking_party($b)) ?></p>
           <?php if ($b['amount'] > 0): ?><p>Estimated: <strong><?= money($b['amount'] + $b['tax']) ?></strong><?= $b['tax'] ? ' (incl. GST)' : '' ?>, final rate is confirmed by our team.</p><?php endif; ?>
         <?php endif; ?>
         <p><?= et('done.text', 'Your request is saved. Our team will message you on WhatsApp shortly to confirm. To speed things up, send the details to us on WhatsApp.') ?></p>

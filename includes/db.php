@@ -62,7 +62,7 @@ function jm_install_schema(PDO $pdo, string $type): void {
         "CREATE TABLE IF NOT EXISTS jm_mail_log (id $pk, created_at $ts, kind VARCHAR(30), to_addr VARCHAR(250), subject VARCHAR(300), status VARCHAR(12), error TEXT)$tail",
         "CREATE TABLE IF NOT EXISTS jm_attempts (id $pk, ip VARCHAR(64), created_at INT)$tail",
         "CREATE TABLE IF NOT EXISTS jm_hits (id $pk, ts INT NOT NULL, d VARCHAR(10), h INT, sid VARCHAR(24), sn VARCHAR(16), ev VARCHAR(12), ent INT DEFAULT 0, path VARCHAR(190), ref VARCHAR(120), src VARCHAR(30), dev VARCHAR(10), br VARCHAR(24), os VARCHAR(24), cc VARCHAR(3), lg VARCHAR(12), sw INT)$tail",
-        "CREATE TABLE IF NOT EXISTS jm_bookings (id $pk, code VARCHAR(30) UNIQUE, type VARCHAR(20) NOT NULL, guest_name VARCHAR(150) NOT NULL, phone VARCHAR(40) NOT NULL, email VARCHAR(150), item_id INT, item_name VARCHAR(250), date_from DATE, date_to DATE, time_slot VARCHAR(40), guests INT DEFAULT 1, nights INT DEFAULT 0, amount INT DEFAULT 0, tax INT DEFAULT 0, status VARCHAR(30) DEFAULT 'New', notes TEXT, admin_notes TEXT, created_at $ts)$tail",
+        "CREATE TABLE IF NOT EXISTS jm_bookings (id $pk, code VARCHAR(30) UNIQUE, type VARCHAR(20) NOT NULL, guest_name VARCHAR(150) NOT NULL, phone VARCHAR(40) NOT NULL, email VARCHAR(150), item_id INT, item_name VARCHAR(250), date_from DATE, date_to DATE, time_slot VARCHAR(40), guests INT DEFAULT 1, rooms INT DEFAULT 0, nights INT DEFAULT 0, amount INT DEFAULT 0, tax INT DEFAULT 0, status VARCHAR(30) DEFAULT 'New', notes TEXT, admin_notes TEXT, created_at $ts)$tail",
     ];
     foreach ($t as $sql) { $pdo->exec($sql); }
 }
@@ -408,6 +408,15 @@ function jm_migrate_phone2_v18(): void {
         set_setting('phone2_v18', '1');
     } catch (Throwable $e) {}
 }
+/** v19: stay requests store how many rooms are needed; every room takes 2 guests (Admin > Site content > Booking rules). A capacity typed in Admin is kept. */
+function jm_migrate_rooms_count_v19(): void {
+    if (get_setting_raw('rooms_count_v19') === '1') return;
+    try {
+        try { q('SELECT rooms FROM jm_bookings LIMIT 1'); } catch (Throwable $e) { q('ALTER TABLE jm_bookings ADD COLUMN rooms INT DEFAULT 0'); }
+        q("UPDATE jm_rooms SET capacity = ? WHERE capacity IS NULL OR capacity = ''", ['2 guests']);
+        set_setting('rooms_count_v19', '1');
+    } catch (Throwable $e) {}
+}
 /** v9: safaris are private jeeps only. */
 function jm_migrate_private_only_v9(): void {
     if (get_setting_raw('private_v9') === '1') return;
@@ -430,6 +439,7 @@ jm_migrate_rooms_v15();
 jm_migrate_rooms_ac_wifi_v16();
 jm_migrate_room_photos_v17();
 jm_migrate_phone2_v18();
+jm_migrate_rooms_count_v19();
 if (get_setting_raw('blog_seeded') !== '1') { require_once __DIR__ . '/seed_blog.php'; jm_seed_blog(); }
 if (get_setting_raw('blog_batches_v1') !== '1') { require_once __DIR__ . '/seed_blog_lib.php'; jm_seed_blog_batches(); }
 jm_mark_spam_v1();

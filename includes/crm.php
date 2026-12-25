@@ -55,17 +55,17 @@ function crm_export(string $fmt, array $all, string $sub): void {
         $safe = fn($v) => is_string($v) && $v !== '' && strpos("=+-@\t\r", $v[0]) !== false ? "'" . $v : $v;   // stop spreadsheet formulas typed by guests
         header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="' . export_filename('jawai-mumal-bookings', 'csv') . '"');
         $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
-        fputcsv($o, ['Ref', 'Received', 'Type', 'Guest', 'Phone', 'Email', 'For', 'From', 'To', 'Time', 'Guests', 'Nights', 'Estimate', 'GST', 'Total', 'Status', 'Guest notes', 'Admin notes'], ',', '"', '\\');
-        foreach ($all as $b) fputcsv($o, array_map($safe, [$b['code'], $rcv($b), $types[$b['type']] ?? $b['type'], $b['guest_name'], $b['phone'], $b['email'], $b['item_name'], $b['date_from'], $b['date_to'], $b['time_slot'], $b['guests'], $b['nights'], $b['amount'], $b['tax'], $b['amount'] + $b['tax'], $b['status'], $b['notes'], $b['admin_notes']]), ',', '"', '\\');
+        fputcsv($o, ['Ref', 'Received', 'Type', 'Guest', 'Phone', 'Email', 'For', 'From', 'To', 'Time', 'Guests', 'Rooms', 'Nights', 'Estimate', 'GST', 'Total', 'Status', 'Guest notes', 'Admin notes'], ',', '"', '\\');
+        foreach ($all as $b) fputcsv($o, array_map($safe, [$b['code'], $rcv($b), $types[$b['type']] ?? $b['type'], $b['guest_name'], $b['phone'], $b['email'], $b['item_name'], $b['date_from'], $b['date_to'], $b['time_slot'], $b['guests'], $b['rooms'] ?: '', $b['nights'], $b['amount'], $b['tax'], $b['amount'] + $b['tax'], $b['status'], $b['notes'], $b['admin_notes']]), ',', '"', '\\');
         exit;
     }
     if ($fmt === 'xlsx') {
-        $cols = [['Ref', 17], ['Received', 17], ['Type', 13], ['Guest', 22], ['Phone', 16], ['Email', 28], ['For', 26], ['From', 13], ['To', 13], ['Time', 12], ['Guests', 8, 'c'], ['Nights', 8, 'c'], ['Estimate', 12, 'm'], ['GST', 10, 'm'], ['Total', 12, 'm'], ['Status', 12, 'c'], ['Guest notes', 38], ['Admin notes', 30]];
-        $data = array_map(fn($b) => [$b['code'], $rcv($b), $types[$b['type']] ?? $b['type'], $b['guest_name'], $b['phone'], (string)$b['email'], $b['item_name'], fmt_date($b['date_from']), fmt_date($b['date_to']), (string)$b['time_slot'], (int)$b['guests'], $b['nights'] ?: '', (int)$b['amount'] ?: '', (int)$b['tax'] ?: '', ((int)$b['amount'] + (int)$b['tax']) ?: '', $b['status'], (string)$b['notes'], (string)$b['admin_notes']], $all);
+        $cols = [['Ref', 17], ['Received', 17], ['Type', 13], ['Guest', 22], ['Phone', 16], ['Email', 28], ['For', 26], ['From', 13], ['To', 13], ['Time', 12], ['Guests', 8, 'c'], ['Rooms', 8, 'c'], ['Nights', 8, 'c'], ['Estimate', 12, 'm'], ['GST', 10, 'm'], ['Total', 12, 'm'], ['Status', 12, 'c'], ['Guest notes', 38], ['Admin notes', 30]];
+        $data = array_map(fn($b) => [$b['code'], $rcv($b), $types[$b['type']] ?? $b['type'], $b['guest_name'], $b['phone'], (string)$b['email'], $b['item_name'], fmt_date($b['date_from']), fmt_date($b['date_to']), (string)$b['time_slot'], (int)$b['guests'], $b['rooms'] ?: '', $b['nights'] ?: '', (int)$b['amount'] ?: '', (int)$b['tax'] ?: '', ((int)$b['amount'] + (int)$b['tax']) ?: '', $b['status'], (string)$b['notes'], (string)$b['admin_notes']], $all);
         export_xlsx(export_filename('jawai-mumal-bookings', 'xlsx'), 'Bookings', setting('site_name') . ' – Bookings & enquiries', $sub, $cols, $data);
     }
-    $cols = [['Ref', 12], ['Received', 15.5], ['Type', 9], ['Guest', 15], ['Phone', 13], ['For', 17], ['Dates', 20], ['Guests', 6, 'c'], ['Total', 10, 'm'], ['Status', 9, 'c'], ['Guest notes', 26]];
-    $data = array_map(fn($b) => [$b['code'], $rcv($b), $types[$b['type']] ?? $b['type'], $b['guest_name'], $b['phone'], $b['item_name'], $dates($b), (int)$b['guests'], ((int)$b['amount'] + (int)$b['tax']) ?: '', $b['status'], (string)$b['notes']], $all);
+    $cols = [['Ref', 12], ['Received', 15.5], ['Type', 9], ['Guest', 15], ['Phone', 13], ['For', 16], ['Dates', 20], ['Guests', 6, 'c'], ['Rooms', 6, 'c'], ['Total', 10, 'm'], ['Status', 9, 'c'], ['Guest notes', 21]];
+    $data = array_map(fn($b) => [$b['code'], $rcv($b), $types[$b['type']] ?? $b['type'], $b['guest_name'], $b['phone'], $b['item_name'], $dates($b), (int)$b['guests'], $b['rooms'] ?: '', ((int)$b['amount'] + (int)$b['tax']) ?: '', $b['status'], (string)$b['notes']], $all);
     export_pdf(export_filename('jawai-mumal-bookings', 'pdf'), 'Bookings & enquiries', $sub, $cols, $data);
 }
 function crm_subtitle(array $f, int $n): string {

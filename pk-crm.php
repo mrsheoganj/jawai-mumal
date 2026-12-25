@@ -112,7 +112,7 @@ $act = fn($id, $a, $label, $cls = 'btn btn--sm', $extra = '', $confirm = '') => 
         <p style="margin-top:.4rem;display:flex;gap:.4rem;flex-wrap:wrap"><a class="btn btn--ok btn--sm" target="_blank" rel="noopener" href="<?= e(wa_to($b['phone'], booking_wa_message($b, true))) ?>">WhatsApp</a><a class="btn btn--sm" href="tel:+<?= e(wa_digits($b['phone'])) ?>">Call</a><?php if ($mail): ?><a class="btn btn--sm" href="mailto:<?= e($b['email']) ?>?subject=<?= rawurlencode('Your request ' . $b['code'] . ' — ' . setting('site_name')) ?>">Email</a><?php endif; ?></p></div>
       <div><h3>Request</h3><p><strong><?= e($b['item_name'] ?: ($types[$b['type']] ?? '')) ?></strong></p>
         <p><?= $b['date_from'] ? e(fmt_date($b['date_from'])) . ($b['date_to'] ? ' → ' . e(fmt_date($b['date_to'])) . ' (' . (int)$b['nights'] . ' night' . ((int)$b['nights'] === 1 ? '' : 's') . ')' : '') : 'No date given' ?><?= $b['time_slot'] ? ' · ' . e($b['time_slot']) : '' ?></p>
-        <p><?= (int)$b['guests'] ?> guest<?= (int)$b['guests'] === 1 ? '' : 's' ?><?= (int)$b['amount'] > 0 ? ' · est. <strong>' . e(money($b['amount'] + $b['tax'])) . '</strong> <span class="muted">incl. GST</span>' : '' ?></p></div>
+        <p><?= e(booking_party($b)) ?><?= (int)$b['amount'] > 0 ? ' · est. <strong>' . e(money($b['amount'] + $b['tax'])) . '</strong> <span class="muted">incl. GST</span>' : '' ?></p></div>
       <div><h3>Notes</h3><?php if ($b['notes']): ?><div class="quote">“<?= e($b['notes']) ?>”</div><?php else: ?><p class="muted">No message from the guest.</p><?php endif; ?>
         <?php if ($b['admin_notes']): ?><p style="margin-top:.4rem"><span class="muted">Team note:</span> <?= e($b['admin_notes']) ?></p><?php endif; ?></div>
     </div>

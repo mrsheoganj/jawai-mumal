@@ -76,7 +76,7 @@ admin_head('Email (SMTP)', 'email');
     <div class="c6"><label style="display:flex;gap:.6rem;align-items:center;min-height:44px;font-weight:400"><input type="checkbox" name="guest_confirm" value="1" <?= $c['guest_confirm'] ? 'checked' : '' ?>> Send guests a receipt when they give an email address</label></div>
   </div>
   <h2 style="margin-top:1.4rem">Email wording</h2>
-  <p class="muted" style="margin-top:0">Placeholders you can use: <code>{name}</code> <code>{code}</code> <code>{type}</code> <code>{item}</code> <code>{date}</code> <code>{guests}</code> <code>{estimate}</code> <code>{phone}</code> <code>{email}</code> <code>{notes}</code> <code>{hotel}</code> <code>{whatsapp}</code>. Clear a box to go back to the standard wording.</p>
+  <p class="muted" style="margin-top:0">Placeholders you can use: <code>{name}</code> <code>{code}</code> <code>{type}</code> <code>{item}</code> <code>{date}</code> <code>{guests}</code> <code>{rooms}</code> <code>{estimate}</code> <code>{phone}</code> <code>{email}</code> <code>{notes}</code> <code>{hotel}</code> <code>{whatsapp}</code>. Clear a box to go back to the standard wording.</p>
   <div class="grid">
     <div class="c6"><label>Alert to you — subject</label><input name="t_admin_subject" value="<?= $tv('admin_subject', 'New {type} request {code} — {name}') ?>"></div>
     <div class="c6"><label>Receipt to guest — subject</label><input name="t_guest_subject" value="<?= $tv('guest_subject', 'We received your request {code} — {hotel}') ?>"></div>

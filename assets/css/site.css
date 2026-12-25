@@ -747,3 +747,8 @@ body{background:#fff}
 /* distance wheel on phones: bigger numbers, place names are in the numbered list below it */
 @media (max-width:640px){.rmap .rkm{font-size:32px}.rmap .rname,.rmap .ringlbl{display:none}.rmap .rn{font-size:24px}.rmap .cmp text{font-size:24px}}
 .card .rinc{margin-bottom:.9rem}
+/* rooms needed for the group (booking form) */
+.f--8{grid-column:span 8}
+.rhint{margin:-.35rem 0 0;font-size:.88rem;color:var(--muted)}
+.rhint.is-on{color:var(--gold-d);font-weight:600}
+@media (max-width:900px){.f--8{grid-column:span 12}}

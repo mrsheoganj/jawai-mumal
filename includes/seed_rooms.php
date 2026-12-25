@@ -18,7 +18,7 @@ function jm_room_defs(): array {
     $out = [];
     foreach ($table as $i => [$slug, $name, $cat, $tag, $price, $photos, $desc, $inc]) {
         $gal = []; foreach (array_slice($photos, 1) as $k) $gal[] = "assets/images/rooms/$slug-$k.jpg";
-        $out[] = ['slug' => $slug, 'name' => $name, 'category' => $cat, 'tagline' => $tag, 'price' => $price, 'size' => '', 'capacity' => '', 'beds' => 'Double bed', 'view_type' => '',
+        $out[] = ['slug' => $slug, 'name' => $name, 'category' => $cat, 'tagline' => $tag, 'price' => $price, 'size' => '', 'capacity' => '2 guests', 'beds' => 'Double bed', 'view_type' => '',
                   'image' => "assets/images/rooms/$slug-1.jpg", 'gallery' => implode("\n", $gal), 'description' => $desc, 'amenities' => $am, 'inclusions' => $inc, 'sort_order' => $i + 1];
     }
     return $out;

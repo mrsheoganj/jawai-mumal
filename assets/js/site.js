@@ -215,14 +215,27 @@
   var horizon = new Date(); horizon.setFullYear(horizon.getFullYear() + 2);
   $$('input[type=date]').forEach(function (d) { d.min = iso(today); d.max = iso(horizon); });
   var money = function (n) { return '₹' + Math.round(n).toString().replace(/\B(?=(\d{2})*\d{3}(?!\d))/g, ','); };
-  var sIn = $('#s-in'), sOut = $('#s-out'), sRoom = $('#s-room');
+  var sIn = $('#s-in'), sOut = $('#s-out'), sRoom = $('#s-room'), sG = $('#s-g'), sR = $('#s-r'), sHint = $('#s-rh'), moreRooms = false;
+  /* rooms follow the number of guests: too few rooms cannot be picked, extra rooms stay if the guest asked for them */
+  function fitRooms() {
+    if (!sG || !sR) return; var per = parseInt(sR.dataset.per, 10) || 2, g = parseInt(sG.value, 10) || 1, need = Math.ceil(g / per);
+    $$('option', sR).forEach(function (o) { o.disabled = o.hidden = +o.value < need || +o.value > g; });
+    if (!moreRooms || +sR.value < need || +sR.value > g) { sR.value = need; moreRooms = false; }
+    if (sHint) { sHint.textContent = 'Each room takes up to ' + per + (per > 1 ? ' guests' : ' guest') + (need > 1 ? ', so ' + g + ' guests need at least ' + need + ' rooms.' : '.'); sHint.classList.toggle('is-on', need > 1); }
+  }
+  if (sG && sR) {
+    moreRooms = +sR.value > Math.ceil(+sG.value / (+sR.dataset.per || 2)); fitRooms();
+    sG.addEventListener('change', function () { fitRooms(); estStay(); });
+    sR.addEventListener('change', function () { moreRooms = +sR.value > Math.ceil(+sG.value / (+sR.dataset.per || 2)); estStay(); });
+  }
   function estStay() {
     var f = sIn && sIn.closest('form'), est = f && $('[data-est]', f); if (!est) return;
     if (sIn.value) { var m = new Date(sIn.value + 'T00:00:00'); m.setDate(m.getDate() + 1); sOut.min = iso(m); if (sOut.value && sOut.value <= sIn.value) sOut.value = ''; }
     var opt = sRoom ? sRoom.selectedOptions[0] : null, price = opt ? parseInt(opt.dataset.price || 0, 10) : 0, tax = opt ? parseFloat(opt.dataset.tax || 0) : 0;
     if (sIn.value && sOut.value && price) {
       var n = Math.round((new Date(sOut.value) - new Date(sIn.value)) / 864e5);
-      if (n > 0) { est.textContent = n + (n > 1 ? ' nights · ' : ' night · ') + 'approx. ' + money(price * n * (1 + tax / 100)) + ' incl. GST'; return; }
+      var rm = sR ? parseInt(sR.value, 10) || 1 : 1;
+      if (n > 0) { est.textContent = n + (n > 1 ? ' nights · ' : ' night · ') + rm + (rm > 1 ? ' rooms · ' : ' room · ') + 'approx. ' + money(price * rm * n * (1 + tax / 100)) + ' incl. GST'; return; }
     }
     est.textContent = '';
   }

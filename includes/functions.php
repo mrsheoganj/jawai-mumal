@@ -247,6 +247,14 @@ function wa_digits(string $phone): string {
     return strlen($d) === 10 ? '91' . $d : ltrim($d, '0');
 }
 /** Plain-text summary of a booking row, ready for WhatsApp (uses *bold*). */
+/** Guests allowed in one room (Admin > Site content > Booking rules). */
+function guests_per_room(): int { return max(1, (int)setting('guests_per_room', '2')); }
+function rooms_needed(int $guests): int { return (int)ceil(max(1, $guests) / guests_per_room()); }
+/** "5 guests · 3 rooms" (rooms only for stays that have them; older requests show guests only) */
+function booking_party(array $b): string {
+    $g = (int)$b['guests']; $r = (int)($b['rooms'] ?? 0);
+    return $g . ' guest' . ($g === 1 ? '' : 's') . ($r > 0 ? ' · ' . $r . ' room' . ($r === 1 ? '' : 's') : '');
+}
 function booking_wa_message(array $b, bool $toGuest = false): string {
     $types = booking_types();
     $L = [];
@@ -263,6 +271,7 @@ function booking_wa_message(array $b, bool $toGuest = false): string {
     }
     if ($b['time_slot']) $L[] = 'Time: ' . $b['time_slot'];
     $L[] = 'Guests: ' . (int)$b['guests'];
+    if ((int)($b['rooms'] ?? 0) > 0) $L[] = 'Rooms: ' . (int)$b['rooms'];
     if ((int)$b['amount'] > 0) $L[] = 'Estimate: ' . money($b['amount'] + $b['tax']) . ($b['tax'] ? ' (incl. GST)' : '');
     if (!$toGuest) {
         $L[] = 'Name: ' . $b['guest_name'];

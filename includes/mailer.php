@@ -99,7 +99,7 @@ function jm_defer(callable $fn): void {
 function mail_tpl(string $key, string $default): string { $v = get_setting_raw('email.' . $key); return ($v !== null && $v !== '') ? (string)$v : $default; }
 function mail_fill(string $t, array $b): string {
     $types = booking_types();
-    $map = ['{name}' => $b['guest_name'], '{code}' => $b['code'], '{type}' => $types[$b['type']] ?? $b['type'], '{item}' => $b['item_name'], '{guests}' => (string)$b['guests'],
+    $map = ['{name}' => $b['guest_name'], '{code}' => $b['code'], '{type}' => $types[$b['type']] ?? $b['type'], '{item}' => $b['item_name'], '{guests}' => (string)$b['guests'], '{rooms}' => (int)($b['rooms'] ?? 0) > 0 ? (string)$b['rooms'] : '—',
             '{date}' => $b['date_from'] ? fmt_date($b['date_from']) . ($b['date_to'] ? ' → ' . fmt_date($b['date_to']) : '') . ($b['time_slot'] ? ' · ' . $b['time_slot'] : '') : '—',
             '{estimate}' => (int)$b['amount'] > 0 ? money($b['amount'] + $b['tax']) : '—', '{phone}' => $b['phone'], '{email}' => (string)$b['email'], '{notes}' => (string)$b['notes'],
             '{hotel}' => setting('site_name'), '{whatsapp}' => 'https://wa.me/' . preg_replace('/\D/', '', setting('whatsapp'))];
@@ -114,7 +114,7 @@ function mail_html(string $heading, string $intro, array $rows, string $footer):
          . '<tr><td style="background:#f6f6f4;color:#8a7a6c;font-size:12px;padding:14px 26px">' . e(str_replace("\n", ', ', setting('address'))) . '</td></tr></table></td></tr></table></body></html>';
 }
 function booking_rows(array $b): array {
-    return ['Reference' => $b['code'], 'Request' => (booking_types()[$b['type']] ?? $b['type']) . ' — ' . $b['item_name'], 'Date' => mail_fill('{date}', $b), 'Guests' => (string)$b['guests'],
+    return ['Reference' => $b['code'], 'Request' => (booking_types()[$b['type']] ?? $b['type']) . ' — ' . $b['item_name'], 'Date' => mail_fill('{date}', $b), 'Guests' => (string)$b['guests'], 'Rooms' => mail_fill('{rooms}', $b),
             'Estimate' => mail_fill('{estimate}', $b), 'Name' => $b['guest_name'], 'Phone' => $b['phone'], 'Email' => (string)$b['email'], 'Notes' => (string)$b['notes']];
 }
 /** Requests whose guest message starts with "TEST" are labelled [TEST] in every email subject, so test mail is easy to spot. */
